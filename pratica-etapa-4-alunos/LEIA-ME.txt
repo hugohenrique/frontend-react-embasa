@@ -1,0 +1,23 @@
+PRÁTICA DA ETAPA 4 · SEGUNDA, 30/11
+
+Abra o exercicios.html no Chrome: está tudo lá, na ordem.
+
+  ponto-de-partida/   a src e o vite.config.ts do final do encontro 18
+  testes/exercicio-1  os testes prontos do exercício 1
+  testes/exercicio-2  os testes prontos do exercício 2
+  testes/exercicio-3  os testes prontos do exercício 3
+  exercicios.html     os enunciados, as dicas e como conferir
+
+COMO USAR OS TESTES
+Cada pasta testes/exercicio-N tem uma pasta src. Copie essa src e cole
+dentro de central-de-solicitacoes, aceitando juntar com a sua src: o
+arquivo de teste cai no lugar certo. Os testes começam vermelhos; o
+exercício está pronto quando ficam verdes.
+
+PACOTES
+Os mesmos dos encontros 17 e 18. Se faltar algum, rode uma vez:
+  npm i react-hook-form zod @hookform/resolvers
+  npm i -D vitest @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom jsdom
+E confira a linha "test": "vitest", nos "scripts" do package.json.
+
+As respostas serão publicadas à tarde. Bom trabalho!
