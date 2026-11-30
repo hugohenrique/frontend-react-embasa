@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router";
-import { ProvedorDeAvisos } from "../shared/avisos/ProvedorDeAvisos";
+import { ProvedorAvisos } from "../shared/avisos/ProvedorAvisos";
 import { Cabecalho } from "../shared/ui/Cabecalho";
 import { Rodape } from "../shared/ui/Rodape";
 
@@ -7,7 +7,7 @@ import { Rodape } from "../shared/ui/Rodape";
 export function Layout() {
   // O provedor fica em volta de tudo: qualquer tela dentro dele pode mostrar um aviso
   return (
-    <ProvedorDeAvisos>
+    <ProvedorAvisos>
       <a href="#conteudo" className="pular-conteudo">Pular para o conteúdo</a>
       <Cabecalho />
       <nav className="areas" aria-label="Áreas da Central">
@@ -18,6 +18,6 @@ export function Layout() {
         <Outlet />
       </main>
       <Rodape />
-    </ProvedorDeAvisos>
+    </ProvedorAvisos>
   );
 }

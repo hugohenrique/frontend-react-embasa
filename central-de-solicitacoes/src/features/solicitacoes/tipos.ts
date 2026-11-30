@@ -1,6 +1,7 @@
-// Os tipos do domínio: as opções fixas de uma solicitação de serviço.
-export type TipoServico = "vazamento" | "falta-agua" | "religacao";
-export type Prioridade = "baixa" | "media" | "alta";
+import type { Prioridade, TipoServico } from "./constantes";
+
+// Os tipos do domínio. O tipo de serviço e a prioridade saem das constantes.
+export type { Prioridade, TipoServico };
 export type Status = "aberta" | "em-atendimento" | "concluida" | "cancelada";
 
 // Uma solicitação de serviço completa

@@ -14,7 +14,7 @@ export type Consulta = Filtros & {
 };
 
 // Uma página da lista, como a API devolve
-export type PaginaDeSolicitacoes = {
+export type SolicitacoesPaginadas = {
   itens: Solicitacao[];
   total: number;
   pagina: number;
@@ -22,22 +22,22 @@ export type PaginaDeSolicitacoes = {
 };
 
 // Os erros por campo que a API devolve com o status 422
-export type ErrosDosCampos = Record<string, string>;
+export type ErrosCampos = Record<string, string>;
 
 // O resultado de um registro: ou registrou, ou a API recusou e disse por quê
 export type ResultadoRegistro =
   | { tipo: "registrada"; solicitacao: Solicitacao }
-  | { tipo: "recusada"; campos: ErrosDosCampos };
+  | { tipo: "recusada"; campos: ErrosCampos };
 
 // O resultado de uma mudança de status: mudou, a API recusou um campo,
 // ou houve conflito (outra pessoa já mudou o status antes)
 export type ResultadoMudanca =
   | { tipo: "alterada"; solicitacao: SolicitacaoDetalhada }
-  | { tipo: "recusada"; campos: ErrosDosCampos }
+  | { tipo: "recusada"; campos: ErrosCampos }
   | { tipo: "conflito"; mensagem: string };
 
 // Busca uma página da lista, já filtrada pela API. Se a API responder com erro, lança um Error.
-export async function listarSolicitacoes(consulta: Consulta): Promise<PaginaDeSolicitacoes> {
+export async function listarSolicitacoes(consulta: Consulta): Promise<SolicitacoesPaginadas> {
   // Monta o fim do endereço: ?pagina=1&porPagina=20&prioridade=alta&busca=Pituba
   const parametros = new URLSearchParams();
   parametros.set("pagina", String(consulta.pagina));
@@ -49,7 +49,7 @@ export async function listarSolicitacoes(consulta: Consulta): Promise<PaginaDeSo
   if (!resposta.ok) {
     throw new Error(`A API respondeu ${resposta.status} ao listar as solicitações.`);
   }
-  return (await resposta.json()) as PaginaDeSolicitacoes;
+  return (await resposta.json()) as SolicitacoesPaginadas;
 }
 
 // Envia uma solicitação nova. 422 não é falha: é a API dizendo o que corrigir.
@@ -60,7 +60,7 @@ export async function registrarSolicitacao(nova: NovaSolicitacao): Promise<Resul
     body: JSON.stringify(nova),
   });
   if (resposta.status === 422) {
-    const corpo = (await resposta.json()) as { campos: ErrosDosCampos };
+    const corpo = (await resposta.json()) as { campos: ErrosCampos };
     return { tipo: "recusada", campos: corpo.campos };
   }
   if (!resposta.ok) {
@@ -91,7 +91,7 @@ export async function mudarStatus(
     body: JSON.stringify({ status, observacao }),
   });
   if (resposta.status === 422) {
-    const corpo = (await resposta.json()) as { campos: ErrosDosCampos };
+    const corpo = (await resposta.json()) as { campos: ErrosCampos };
     return { tipo: "recusada", campos: corpo.campos };
   }
   if (resposta.status === 409) {

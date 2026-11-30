@@ -4,14 +4,14 @@ import { useMostrarAviso } from "../../shared/avisos/useMostrarAviso";
 import { useCarregar } from "../../shared/hooks/useCarregar";
 import { Carregamento } from "../../shared/ui/Carregamento";
 import { Cartao } from "../../shared/ui/Cartao";
-import { MensagemDeErro } from "../../shared/ui/MensagemDeErro";
+import { MensagemErro } from "../../shared/ui/MensagemErro";
 import { Paginacao } from "../../shared/ui/Paginacao";
-import { criarOrdem, listarEquipes, listarOrdens, mudarStatusDaOrdem, POR_PAGINA } from "./api";
-import type { ErrosDosCampos, FiltroStatusOrdem } from "./api";
+import { criarOrdem, listarEquipes, listarOrdens, mudarStatusOrdem, POR_PAGINA } from "./api";
+import type { ErrosCampos, FiltroStatusOrdem } from "./api";
 import { AcoesOrdem } from "./components/AcoesOrdem";
 import { FormularioOrdem } from "./components/FormularioOrdem";
 import { TabelaOrdens } from "./components/TabelaOrdens";
-import { nomesDosStatusDaOrdem } from "./nomes";
+import { nomesStatusOrdem } from "./nomes";
 import { lerFiltroStatus } from "./regras";
 import type { NovaOrdem, StatusOrdem } from "./tipos";
 
@@ -25,8 +25,8 @@ export function PaginaOrdens() {
   const pagina = Number.isInteger(numeroPagina) && numeroPagina >= 1 ? numeroPagina : 1;
   const mostrarAviso = useMostrarAviso();
   const [selecionada, setSelecionada] = useState<string | null>(null);
-  const [salvando, setSalvando] = useState(false);
-  const [erroDaAcao, setErroDaAcao] = useState("");
+  const [estaSalvando, setEstaSalvando] = useState(false);
+  const [erroAcao, setErroAcao] = useState("");
 
   // A consulta vira a chave: mudou o status ou a página, o hook busca de novo
   const consulta = { status, pagina };
@@ -39,17 +39,13 @@ export function PaginaOrdens() {
   // A ordem selecionada é procurada na página atual; se sumir da página, as ações fecham
   const ordemSelecionada = lista.find((ordem) => ordem.numero === selecionada) ?? null;
 
-  async function criar(nova: NovaOrdem): Promise<ErrosDosCampos> {
+  // Envia para a API e devolve os erros que ela apontou. Vazio quer dizer "criou".
+  // Quem mostra os erros agora é o formulário.
+  async function criar(nova: NovaOrdem): Promise<ErrosCampos> {
     try {
       const resultado = await criarOrdem(nova);
-      if (resultado.tipo === "recusada") {
-        return resultado.campos;
-      }
-      if (resultado.tipo === "conflito") {
-        return {
-          solicitacao: resultado.mensagem
-        };
-      }
+      if (resultado.tipo === "recusada") return resultado.campos;
+      if (resultado.tipo === "conflito") return { solicitacao: resultado.mensagem };
       mostrarAviso(`${resultado.ordem.numero} criada para a ${resultado.ordem.nomeEquipe}.`);
       // A nova é a mais recente: endereço limpo mostra todas, a partir da página 1
       setParametros(new URLSearchParams());
@@ -63,21 +59,21 @@ export function PaginaOrdens() {
 
   function selecionar(numero: string) {
     setSelecionada(numero);
-    setErroDaAcao("");
+    setErroAcao("");
   }
 
   // Pede a mudança à API e mostra o que ela respondeu
   async function mudar(status: StatusOrdem, observacao: string) {
     if (!ordemSelecionada) return;
-    setSalvando(true);
-    setErroDaAcao("");
+    setEstaSalvando(true);
+    setErroAcao("");
     try {
-      const resultado = await mudarStatusDaOrdem(ordemSelecionada.numero, status, observacao);
+      const resultado = await mudarStatusOrdem(ordemSelecionada.numero, status, observacao);
       if (resultado.tipo === "recusada") {
-        setErroDaAcao(Object.values(resultado.campos).join(" "));
+        setErroAcao(Object.values(resultado.campos).join(" "));
       } else if (resultado.tipo === "conflito") {
         // A tela estava velha: mostra o aviso e busca a página de novo
-        setErroDaAcao(resultado.mensagem);
+        setErroAcao(resultado.mensagem);
         ordens.recarregar();
       } else {
         const alterada = resultado.ordem;
@@ -85,13 +81,13 @@ export function PaginaOrdens() {
         ordens.setDados((atual) =>
           atual && { ...atual, itens: atual.itens.map((o) => (o.numero === alterada.numero ? alterada : o)) },
         );
-        mostrarAviso(`${alterada.numero}: ${nomesDosStatusDaOrdem[alterada.status].toLowerCase()}.`);
+        mostrarAviso(`${alterada.numero}: ${nomesStatusOrdem[alterada.status].toLowerCase()}.`);
       }
     } catch (erro) {
       console.error(erro);
-      setErroDaAcao("Não foi possível salvar agora. Tente de novo em instantes.");
+      setErroAcao("Não foi possível salvar agora. Tente de novo em instantes.");
     } finally {
-      setSalvando(false);
+      setEstaSalvando(false);
     }
   }
 
@@ -103,7 +99,7 @@ export function PaginaOrdens() {
   }
 
   // Outra página: mantém o que está no endereço e troca só a página
-  function irParaPagina(novaPagina: number) {
+  function mudarPagina(novaPagina: number) {
     const novos = new URLSearchParams(parametros);
     novos.set("pagina", String(novaPagina));
     setParametros(novos);
@@ -115,7 +111,7 @@ export function PaginaOrdens() {
       <Cartao titulo="Nova ordem de serviço">
         <p>Para uma solicitação em atendimento. A API confere a solicitação, a equipe e a data.</p>
         {equipes.situacao === "erro" && (
-          <MensagemDeErro texto="Não foi possível carregar as equipes." aoTentarDeNovo={equipes.tentarDeNovo} />
+          <MensagemErro texto="Não foi possível carregar as equipes." aoTentarNovamente={equipes.tentarNovamente} />
         )}
         <FormularioOrdem equipes={equipes.dados ?? []} aoCriar={criar} />
       </Cartao>
@@ -125,7 +121,7 @@ export function PaginaOrdens() {
           situacao={ordens.situacao}
           carregando="Carregando as ordens…"
           erro="Não foi possível carregar as ordens."
-          aoTentarDeNovo={ordens.tentarDeNovo}
+          aoTentarNovamente={ordens.tentarNovamente}
         >
           <div className="filtros">
             <div>
@@ -147,8 +143,8 @@ export function PaginaOrdens() {
             <AcoesOrdem
               key={ordemSelecionada.numero + ordemSelecionada.status}
               ordem={ordemSelecionada}
-              salvando={salvando}
-              erro={erroDaAcao}
+              estaSalvando={estaSalvando}
+              erro={erroAcao}
               aoMudar={mudar}
               aoFechar={() => setSelecionada(null)}
             />
@@ -159,7 +155,7 @@ export function PaginaOrdens() {
             selecionada={selecionada}
             aoSelecionar={selecionar}
           />
-          <Paginacao pagina={pagina} totalDePaginas={Math.ceil(total / POR_PAGINA)} aoMudar={irParaPagina} />
+          <Paginacao pagina={pagina} totalPaginas={Math.ceil(total / POR_PAGINA)} aoMudar={mudarPagina} />
         </Carregamento>
       </Cartao>
     </>

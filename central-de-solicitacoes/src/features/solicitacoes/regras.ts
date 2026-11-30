@@ -1,7 +1,8 @@
 // Regras de negócio da Central de Solicitações.
 // Funções puras: recebem dados e devolvem dados. Não usam React e não mexem na tela.
-import type { ErrosDosCampos } from "./api";
-import type { NovaSolicitacao, Prioridade, Solicitacao, Status } from "./tipos";
+import type { ErrosCampos } from "./api";
+import { Prioridade } from "./constantes";
+import type { NovaSolicitacao, Solicitacao, Status } from "./tipos";
 
 export type FiltroPrioridade = Prioridade | "todas";
 
@@ -14,7 +15,7 @@ export type Filtros = {
 // Urgente, na Central, é prioridade alta e ainda não resolvida
 export function ehUrgente(solicitacao: Solicitacao): boolean {
   return (
-    solicitacao.prioridade === "alta" &&
+    solicitacao.prioridade === Prioridade.ALTA &&
     (solicitacao.status === "aberta" || solicitacao.status === "em-atendimento")
   );
 }
@@ -33,10 +34,10 @@ export function proximosStatus(status: Status): Status[] {
 }
 
 // As duas regras da API que o navegador consegue conferir antes de enviar
-export function validarNovaSolicitacao(nova: NovaSolicitacao): ErrosDosCampos {
-  const erros: ErrosDosCampos = {};
+export function validarNovaSolicitacao(nova: NovaSolicitacao): ErrosCampos {
+  const erros: ErrosCampos = {};
   if (nova.bairro.trim().length < 3) erros.bairro = "Informe o bairro, com pelo menos 3 letras.";
-  if (nova.prioridade === "alta" && (nova.relato ?? "").trim().length < 10) {
+  if (nova.prioridade === Prioridade.ALTA && (nova.relato ?? "").trim().length < 10) {
     erros.relato = "Prioridade alta exige um relato com pelo menos 10 caracteres.";
   }
   return erros;

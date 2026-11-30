@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { DicasAtendimento, TentativasDeContato } from "../atendimento";
+import { DicasAtendimento, TentativasContato } from "../atendimento";
 import { useMostrarAviso } from "../../shared/avisos/useMostrarAviso";
 import { useCarregar } from "../../shared/hooks/useCarregar";
 import { Carregamento } from "../../shared/ui/Carregamento";
@@ -11,8 +11,8 @@ import { FormularioSolicitacao } from "./components/FormularioSolicitacao";
 import { TabelaSolicitacoes } from "./components/TabelaSolicitacoes";
 import { listarSolicitacoes, POR_PAGINA, registrarSolicitacao } from "./api";
 import { DetalheSolicitacao } from "./DetalheSolicitacao";
-import type { ErrosDosCampos } from "./api";
-import { nomesDosStatus } from "./nomes";
+import type { ErrosCampos } from "./api";
+import { nomesStatus } from "./nomes";
 import { ehUrgente, validarNovaSolicitacao } from "./regras";
 import type { Filtros } from "./regras";
 import type { NovaSolicitacao, Solicitacao } from "./tipos";
@@ -24,8 +24,8 @@ const FILTROS_INICIAIS: Filtros = { prioridade: "todas", busca: "" };
 export function PaginaSolicitacoes() {
   const [pagina, setPagina] = useState(1);
   const mostrarAviso = useMostrarAviso();
-  const [enviando, setEnviando] = useState(false);
-  const [errosDoFormulario, setErrosDoFormulario] = useState<ErrosDosCampos>({});
+  const [estaEnviando, setEstaEnviando] = useState(false);
+  const [errosFormulario, setErrosFormulario] = useState<ErrosCampos>({});
   const [filtros, setFiltros] = useState<Filtros>(FILTROS_INICIAIS);
 
   // A solicitação aberta vem do endereço: /solicitacoes/26-08815
@@ -41,23 +41,23 @@ export function PaginaSolicitacoes() {
 
   // A lista já vem filtrada da API: as urgentes são as desta página
   const urgentes = lista.filter(ehUrgente);
-  const totalDePaginas = Math.ceil(total / POR_PAGINA);
+  const totalPaginas = Math.ceil(total / POR_PAGINA);
 
   // Envia para a API. Devolve true se registrou, para o formulário saber se limpa os campos.
   async function registrar(nova: NovaSolicitacao): Promise<boolean> {
     // O mesmo das ordens: confere aqui primeiro; achou erro, nem chama a API
     const errosLocais = validarNovaSolicitacao(nova);
     if (Object.keys(errosLocais).length > 0) {
-      setErrosDoFormulario(errosLocais);
+      setErrosFormulario(errosLocais);
       return false;
     }
 
-    setEnviando(true);
-    setErrosDoFormulario({});
+    setEstaEnviando(true);
+    setErrosFormulario({});
     try {
       const resultado = await registrarSolicitacao(nova);
       if (resultado.tipo === "recusada") {
-        setErrosDoFormulario(resultado.campos);
+        setErrosFormulario(resultado.campos);
         return false;
       }
       const registrada = resultado.solicitacao;
@@ -69,10 +69,10 @@ export function PaginaSolicitacoes() {
       return true;
     } catch (erro) {
       console.error(erro);
-      setErrosDoFormulario({ geral: "Não foi possível registrar agora. Tente de novo em instantes." });
+      setErrosFormulario({ geral: "Não foi possível registrar agora. Tente de novo em instantes." });
       return false;
     } finally {
-      setEnviando(false);
+      setEstaEnviando(false);
     }
   }
 
@@ -81,7 +81,7 @@ export function PaginaSolicitacoes() {
     solicitacoes.setDados((atual) =>
       atual && { ...atual, itens: atual.itens.map((s) => (s.numero === alterada.numero ? alterada : s)) },
     );
-    mostrarAviso(`Solicitação ${alterada.numero}: ${nomesDosStatus[alterada.status].toLowerCase()}.`);
+    mostrarAviso(`Solicitação ${alterada.numero}: ${nomesStatus[alterada.status].toLowerCase()}.`);
   }
 
   // Filtro novo, resultado novo: volta para a página 1
@@ -119,8 +119,8 @@ export function PaginaSolicitacoes() {
       <Cartao titulo="Nova solicitação">
         <FormularioSolicitacao
           aoRegistrar={registrar}
-          erros={errosDoFormulario}
-          enviando={enviando}
+          erros={errosFormulario}
+          estaEnviando={estaEnviando}
         />
       </Cartao>
 
@@ -130,7 +130,7 @@ export function PaginaSolicitacoes() {
             situacao={solicitacoes.situacao}
             carregando="Carregando as solicitações…"
             erro="Não foi possível carregar as solicitações."
-            aoTentarDeNovo={solicitacoes.tentarDeNovo}
+            aoTentarNovamente={solicitacoes.tentarNovamente}
           >
             <FiltrosSolicitacoes filtros={filtros} aoMudar={mudarFiltros} />
             <TabelaSolicitacoes
@@ -138,7 +138,7 @@ export function PaginaSolicitacoes() {
               total={total}
               selecionada={selecionada}
             />
-            <Paginacao pagina={pagina} totalDePaginas={totalDePaginas} aoMudar={setPagina} />
+            <Paginacao pagina={pagina} totalPaginas={totalPaginas} aoMudar={setPagina} />
           </Carregamento>
         </Cartao>
 
@@ -159,7 +159,7 @@ export function PaginaSolicitacoes() {
             <p className="vazio" role="status">Nenhuma solicitação urgente com os filtros atuais.</p>
           ) : (
             urgentes.map((solicitacao) => (
-              <TentativasDeContato key={solicitacao.numero} numero={solicitacao.numero} />
+              <TentativasContato key={solicitacao.numero} numero={solicitacao.numero} />
             ))
           )}
         </Cartao>

@@ -1,12 +1,12 @@
 type PaginacaoProps = {
   pagina: number;
-  totalDePaginas: number;
+  totalPaginas: number;
   aoMudar: (pagina: number) => void;
 };
 
 // Anterior, "Página 3 de 250" e Próxima. Não sabe o que está sendo paginado.
-export function Paginacao({ pagina, totalDePaginas, aoMudar }: PaginacaoProps) {
-  if (totalDePaginas <= 1) return null;
+export function Paginacao({ pagina, totalPaginas, aoMudar }: PaginacaoProps) {
+  if (totalPaginas <= 1) return null;
 
   return (
     <nav className="paginacao" aria-label="Páginas da lista">
@@ -19,12 +19,12 @@ export function Paginacao({ pagina, totalDePaginas, aoMudar }: PaginacaoProps) {
         ← Anterior
       </button>
       <span aria-live="polite">
-        Página {pagina} de {totalDePaginas}
+        Página {pagina} de {totalPaginas}
       </span>
       <button
         type="button"
         className="botao-linha"
-        disabled={pagina === totalDePaginas}
+        disabled={pagina === totalPaginas}
         onClick={() => aoMudar(pagina + 1)}
       >
         Próxima →

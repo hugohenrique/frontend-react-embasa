@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-type TentativasDeContatoProps = {
+type TentativasContatoProps = {
   numero: string;
 };
 
-export function TentativasDeContato({ numero }: TentativasDeContatoProps) {
+export function TentativasContato({ numero }: TentativasContatoProps) {
   const [tentativas, setTentativas] = useState(0);
 
   return (

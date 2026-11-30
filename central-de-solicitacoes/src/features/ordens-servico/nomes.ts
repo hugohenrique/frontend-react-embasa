@@ -2,7 +2,7 @@ import type { Tom } from "../../shared/ui/Selo";
 import type { StatusOrdem } from "./tipos";
 
 // Como cada status da ordem aparece na tela
-export const nomesDosStatusDaOrdem = {
+export const nomesStatusOrdem = {
   programada: "Programada",
   "em-execucao": "Em execução",
   concluida: "Concluída",
@@ -10,7 +10,7 @@ export const nomesDosStatusDaOrdem = {
 };
 
 // A cor de cada status da ordem: impedida é o único perigo
-export const tonsDaOrdem: Record<StatusOrdem, Tom> = {
+export const tonsOrdem: Record<StatusOrdem, Tom> = {
   programada: "informacao",
   "em-execucao": "andamento",
   concluida: "sucesso",
@@ -18,7 +18,7 @@ export const tonsDaOrdem: Record<StatusOrdem, Tom> = {
 };
 
 // O texto do botão que leva a cada status
-export const acoesDaOrdem = {
+export const acoesOrdem = {
   programada: "Reprogramar",
   "em-execucao": "Iniciar execução",
   concluida: "Concluir",

@@ -1,17 +1,17 @@
 import { Navigate, Route, Routes } from "react-router";
-import { PaginaOrdens } from "../features/ordens-de-servico";
+import { PaginaOrdens } from "../features/ordens-servico";
 import { PaginaSolicitacoes } from "../features/solicitacoes";
-import { ProvedorDeSessao } from "../shared/sessao/ProvedorDeSessao";
+import { ProvedorSessao } from "../shared/sessao/ProvedorSessao";
 import { Layout } from "./Layout";
 import { PaginaEntrar } from "./PaginaEntrar";
 import { PaginaNaoEncontrada } from "./PaginaNaoEncontrada";
 import { RotaProtegida } from "./RotaProtegida";
 
 // Cada endereço, uma tela. O Layout desenha o que é comum a todas.
-// O ProvedorDeSessao fica em volta de todas as rotas, inclusive da tela de entrar.
+// O ProvedorSessao fica em volta de todas as rotas, inclusive da tela de entrar.
 function App() {
   return (
-    <ProvedorDeSessao>
+    <ProvedorSessao>
       <Routes>
         <Route path="entrar" element={<PaginaEntrar />} />
         {/* Tudo o que está dentro desta rota exige alguém logado */}
@@ -25,7 +25,7 @@ function App() {
           </Route>
         </Route>
       </Routes>
-    </ProvedorDeSessao>
+    </ProvedorSessao>
   );
 }
 

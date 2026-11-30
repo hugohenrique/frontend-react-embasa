@@ -38,7 +38,7 @@ export function TabelaSolicitacoes({ solicitacoes, total, selecionada }: TabelaS
             <LinhaSolicitacao
               key={solicitacao.numero}
               solicitacao={solicitacao}
-              selecionada={solicitacao.numero === selecionada}
+              estaSelecionada={solicitacao.numero === selecionada}
             />
           ))}
         </tbody>

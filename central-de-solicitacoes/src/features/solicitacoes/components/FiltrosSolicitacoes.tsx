@@ -1,4 +1,5 @@
-import { nomesDasPrioridades } from "../nomes";
+import { Prioridade } from "../constantes";
+import { nomesPrioridades } from "../nomes";
 import type { Filtros, FiltroPrioridade } from "../regras";
 
 type FiltrosSolicitacoesProps = {
@@ -21,9 +22,9 @@ export function FiltrosSolicitacoes({ filtros, aoMudar }: FiltrosSolicitacoesPro
             }
           >
             <option value="todas">Todas</option>
-            <option value="alta">Alta</option>
-            <option value="media">Média</option>
-            <option value="baixa">Baixa</option>
+            <option value={Prioridade.ALTA}>{nomesPrioridades[Prioridade.ALTA]}</option>
+            <option value={Prioridade.MEDIA}>{nomesPrioridades[Prioridade.MEDIA]}</option>
+            <option value={Prioridade.BAIXA}>{nomesPrioridades[Prioridade.BAIXA]}</option>
           </select>
         </div>
         <div>
@@ -48,7 +49,7 @@ export function FiltrosSolicitacoes({ filtros, aoMudar }: FiltrosSolicitacoesPro
       <p className="total" aria-live="polite">
         {filtros.prioridade === "todas"
           ? "Mostrando todas as prioridades."
-          : `Mostrando só a prioridade ${nomesDasPrioridades[filtros.prioridade]}.`}
+          : `Mostrando só a prioridade ${nomesPrioridades[filtros.prioridade]}.`}
       </p>
     </>
   );

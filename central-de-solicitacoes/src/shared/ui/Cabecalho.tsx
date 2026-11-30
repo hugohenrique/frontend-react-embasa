@@ -1,12 +1,12 @@
 import { useNavigate } from "react-router";
-import { nomesDosPerfis, useSessao } from "../sessao/SessaoContext";
+import { nomesPerfis, useSessao } from "../sessao/SessaoContext";
 
 export function Cabecalho() {
   // Lê quem está logado direto do Context, sem receber nada por Props
   const { usuario, sair } = useSessao();
   const navigate = useNavigate();
 
-  function sairDaCentral() {
+  function encerrarSessao() {
     sair();
     navigate("/entrar");
   }
@@ -16,8 +16,8 @@ export function Cabecalho() {
       <p className="marca">Central de Solicitações</p>
       {usuario && (
         <p className="sessao">
-          {usuario.nome} · {nomesDosPerfis[usuario.perfil]}
-          <button type="button" className="botao-linha" onClick={sairDaCentral}>Sair</button>
+          {usuario.nome} · {nomesPerfis[usuario.perfil]}
+          <button type="button" className="botao-linha" onClick={encerrarSessao}>Sair</button>
         </p>
       )}
     </header>

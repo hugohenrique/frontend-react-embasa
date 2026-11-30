@@ -1,5 +1,5 @@
 import { formatarDataHora } from "../../../shared/datas";
-import { nomesDosStatus } from "../nomes";
+import { nomesStatus } from "../nomes";
 import type { EventoHistorico } from "../tipos";
 
 type HistoricoSolicitacaoProps = {
@@ -12,7 +12,7 @@ export function HistoricoSolicitacao({ eventos }: HistoricoSolicitacaoProps) {
     <ol className="historico">
       {eventos.map((evento) => (
         <li key={evento.em + evento.para} className={`historico-${evento.para}`}>
-          <b>{evento.de === null ? "Registrada" : nomesDosStatus[evento.para]}</b>
+          <b>{evento.de === null ? "Registrada" : nomesStatus[evento.para]}</b>
           <time dateTime={evento.em}>{formatarDataHora(evento.em)}</time>
           {evento.observacao && <p>{evento.observacao}</p>}
         </li>

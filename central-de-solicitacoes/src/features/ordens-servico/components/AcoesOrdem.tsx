@@ -1,22 +1,22 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { acoesDaOrdem } from "../nomes";
-import { exigeObservacao, proximosStatusDaOrdem } from "../regras";
-import type { OrdemDeServico, StatusOrdem } from "../tipos";
+import { acoesOrdem } from "../nomes";
+import { exigeObservacao, proximosStatusOrdem } from "../regras";
+import type { OrdemServico, StatusOrdem } from "../tipos";
 import { SeloOrdem } from "./SeloOrdem";
 
 type AcoesOrdemProps = {
-  ordem: OrdemDeServico;
-  salvando: boolean;
+  ordem: OrdemServico;
+  estaSalvando: boolean;
   erro: string;
   aoMudar: (status: StatusOrdem, observacao: string) => void;
   aoFechar: () => void;
 };
 
 // As ações de uma ordem: um botão por status possível, e a observação quando a regra pede
-export function AcoesOrdem({ ordem, salvando, erro, aoMudar, aoFechar }: AcoesOrdemProps) {
+export function AcoesOrdem({ ordem, estaSalvando, erro, aoMudar, aoFechar }: AcoesOrdemProps) {
   const [observacao, setObservacao] = useState("");
-  const proximos = proximosStatusDaOrdem(ordem.status);
+  const proximos = proximosStatusOrdem(ordem.status);
 
   return (
     <section className="acoes-ordem" aria-labelledby="acoes-ordem-titulo">
@@ -61,10 +61,10 @@ export function AcoesOrdem({ ordem, salvando, erro, aoMudar, aoFechar }: AcoesOr
                 key={proximo}
                 type="button"
                 className={proximo === "impedida" ? "botao-secundario" : undefined}
-                disabled={salvando}
+                disabled={estaSalvando}
                 onClick={() => aoMudar(proximo, observacao)}
               >
-                {acoesDaOrdem[proximo]}
+                {acoesOrdem[proximo]}
               </button>
             ))}
           </div>

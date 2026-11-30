@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prática da etapa 4</title>
+<style>
+  body{margin:0;font:17px/1.6 "Segoe UI",system-ui,Arial,sans-serif;color:#1D2733;background:#F1F4F7}
+  main{max-width:780px;margin:0 auto;padding:32px 16px 64px}
+  h1{font-size:1.75rem;line-height:1.2;margin:0 0 8px}
+  h2{font-size:1.2rem;margin:28px 0 8px}
+  .cartao{background:#fff;border-radius:10px;padding:20px 24px;box-shadow:0 1px 3px rgba(16,40,64,.12);margin:0 0 16px}
+  code{font-family:Consolas,"Cascadia Mono",monospace;background:#E8EDF2;padding:1px 5px;border-radius:4px}
+  pre{font:14px/1.5 Consolas,"Cascadia Mono",monospace;background:#1D2733;color:#E8EDF2;padding:14px 16px;border-radius:8px;overflow-x:auto}
+  .dica{color:#5B6878}
+  label.item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #E1E6EC;cursor:pointer}
+  label.item:first-of-type{border-top:0}
+  label.item input{width:22px;height:22px;margin-top:3px;flex:none}
+  label.item b{display:block}
+  label.item span{color:#3F4C59}
+  #placar{font-weight:700;color:#1B6CA8}
+  input:focus-visible{outline:3px solid #1B6CA8;outline-offset:2px}
+pre{background:#1e2733;color:#e8edf3;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.5}
+pre code{background:none;color:inherit;padding:0;border:0;font-size:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1>Prática da etapa 4</h1>
+  <p class="dica">Segunda-feira, 30 de novembro de 2026. Uma manhã para relembrar e praticar o que vimos na semana passada, no seu ritmo, na própria Central.</p>
+
+  <div class="cartao">
+    <h2>Como organizar a manhã</h2>
+    <ul>
+      <li><b>Comece pelo ponto de partida:</b> copie a <code>src</code> e o <code>vite.config.ts</code> da pasta <code>ponto-de-partida</code> para o seu projeto. É o final do encontro 18. Antes de colar, tire a sua <code>src</code> de <code>central-de-solicitacoes</code>: mova para a Área de Trabalho, se quiser guardar, ou apague. Colar por cima mistura arquivos velhos com os novos.</li>
+      <li><b>Deixe três terminais abertos:</b> <code>npm run dev</code>, <code>npm run api</code> e <code>npm test</code>. Antes de começar, o <code>npm test</code> mostra <code>Tests 10 passed (10)</code>.</li>
+      <li><b>Cada exercício tem testes prontos,</b> que começam vermelhos. O exercício está feito quando eles ficam verdes. Você não precisa perguntar a ninguém se acertou: o terminal responde.</li>
+      <li><b>Faça na ordem:</b> do mais simples ao mais completo. Não faz mal não terminar tudo. Os exercícios 1 e 2 já valem a manhã.</li>
+      <li><b>Intervalo às 10h10,</b> como sempre.</li>
+      <li><b>As respostas</b> serão publicadas no repositório à tarde. Tente antes de olhar: é tentando que fixa.</li>
+      <li><b>Dúvidas:</b> no grupo do WhatsApp, à tarde. Escreva o número do exercício e cole a mensagem do terminal.</li>
+    </ul>
+  </div>
+
+  <div class="cartao">
+    <h2>Exercício 1 · O status numa constante <span class="dica">(~25 min · encontro 18)</span></h2>
+    <p><b>Por que importa:</b> os textos <code>"aberta"</code>, <code>"em-atendimento"</code>, <code>"concluida"</code> e <code>"cancelada"</code> estão espalhados pela feature de solicitações. Se a API mudar um código, alguém precisa caçar cada um. Com uma constante, o valor mora num lugar só.</p>
+    <p><b>Os testes:</b> copie <code>testes/exercicio-1/src</code> para dentro do seu projeto (ele cai em <code>src/features/solicitacoes/constantes.test.ts</code>). Os 4 testes dele ficam vermelhos até você terminar.</p>
+    <p><b>O que fazer:</b></p>
+    <ol>
+      <li>No <code>constantes.ts</code> de solicitações, crie o objeto <code>Status</code> com <code>as const</code>, com as chaves <code>ABERTA</code>, <code>EM_ATENDIMENTO</code>, <code>CONCLUIDA</code> e <code>CANCELADA</code>, e tire o tipo dele, como fizemos com o <code>TipoServico</code>.</li>
+      <li>No <code>tipos.ts</code>, o <code>Status</code> escrito à mão sai; ele passa a vir da constante, como a <code>Prioridade</code>.</li>
+      <li>Troque os textos soltos pela constante no <code>nomes.ts</code>, no <code>regras.ts</code> e no <code>DetalheSolicitacao.tsx</code>.</li>
+    </ol>
+    <p><b>Como conferir:</b> os 4 testes do <code>constantes.test.ts</code> passam, e o painel Problemas do VS Code (Ctrl + Shift + M) não mostra erro. Por fim, busque no VS Code (Ctrl + Shift + F) a palavra <code>cancelada</code>, sem as aspas, com o botão <b>Aa</b> ativado (Alt + C: diferencia maiúsculas de minúsculas). Fora do <code>constantes.ts</code>, dos arquivos de teste e da pasta <code>ordens-servico</code>, só pode sobrar o <code>.historico-cancelada</code> do <code>index.css</code>, que é CSS e fica como está.</p>
+    <details><summary>Dica, se travar</summary><p>No <code>nomes.ts</code>, as chaves viram <code>[Status.ABERTA]: "Aberta"</code>, como no <code>nomesTipos</code>. No <code>nomes.ts</code>, no <code>regras.ts</code> e no <code>DetalheSolicitacao.tsx</code>, o <code>Status</code> deixa de ser só tipo: importe de <code>"./constantes"</code>, sem o <code>type</code>, porque agora você usa o valor <code>Status.ABERTA</code>.</p></details>
+  </div>
+
+  <div class="cartao">
+    <h2>Exercício 2 · A sessão que sobrevive ao F5 <span class="dica">(~35 min · encontro 16)</span></h2>
+    <p><b>Por que importa:</b> hoje, quem aperta F5 volta para a tela de entrar. O login de demonstração guarda o usuário num <code>useState</code>, e o F5 recarrega a página: a memória zera. Nenhum sistema de verdade faz a pessoa entrar de novo a cada F5.</p>
+    <p><b>Os testes:</b> copie <code>testes/exercicio-2/src</code> para o seu projeto (ele cai em <code>src/shared/sessao/ProvedorSessao.test.tsx</code>). São 5 testes: 2 já passam, e 3 ficam vermelhos até você terminar.</p>
+    <p><b>O que fazer:</b> no <code>ProvedorSessao.tsx</code>, guarde o usuário no <code>sessionStorage</code> do navegador, com a chave <code>"central-sessao"</code> (o teste usa esse nome):</p>
+    <ol>
+      <li>Ao entrar, guarde o usuário. Ao sair, apague.</li>
+      <li>Ao abrir a Central, o provedor começa com o que estiver guardado, ou com <code>null</code>.</li>
+      <li>Se o texto guardado estiver estragado, comece com <code>null</code>, sem quebrar a tela.</li>
+    </ol>
+    <p><b>Como conferir:</b> os 5 testes passam. No Chrome: entre como Carlos, aperte F5 e confira que continua logado; clique em Sair, aperte F5 e confira que volta para a tela de entrar.</p>
+    <details><summary>Dica 1: guardar e ler</summary><p>O <code>sessionStorage</code> só guarda texto. Para guardar: <code>sessionStorage.setItem("central-sessao", JSON.stringify(usuario))</code>. Para ler: <code>sessionStorage.getItem("central-sessao")</code>, que devolve o texto ou <code>null</code>, e depois <code>JSON.parse</code>. Para apagar: <code>removeItem</code>.</p></details>
+    <details><summary>Dica 2: começar com o que estava guardado</summary><p>Escreva uma função <code>lerSessaoGuardada()</code> que devolve o usuário ou <code>null</code>, e passe a função, sem chamar, para o <code>useState</code>: <code>useState&lt;Usuario | null&gt;(lerSessaoGuardada)</code>. Assim o React só lê o <code>sessionStorage</code> na primeira vez. Procure “initializer function” na documentação do <code>useState</code> (react.dev).</p></details>
+    <details><summary>Dica 3: o texto estragado</summary><p>O <code>JSON.parse</code> lança um erro quando o texto não é JSON. Envolva com <code>try { ... } catch { return null; }</code>.</p></details>
+    <details><summary>Dica 4: entrar e sair</summary><p>Hoje o provedor passa <code>entrar: setUsuario</code>. Troque por duas funções, <code>entrar</code> e <code>sair</code>, que mexem no <code>sessionStorage</code> e depois no estado.</p></details>
+    <p class="dica">É o login de demonstração. Num sistema de verdade, onde e como o login fica guardado (token, tempo de expiração) depende de como a Embasa faz.</p>
+  </div>
+
+  <div class="cartao">
+    <h2>Exercício 3 · O formulário de solicitações com React Hook Form <span class="dica">(~50 min · encontro 17)</span></h2>
+    <p><b>Por que importa:</b> o formulário de ordens já usa o React Hook Form com o esquema do Zod. O de solicitações ainda tem um <code>useState</code> por campo e a validação à mão. Num sistema, os formulários seguem o mesmo padrão.</p>
+    <p><b>Os testes:</b> copie <code>testes/exercicio-3/src</code> para o seu projeto (ele cai em <code>src/features/solicitacoes/components/FormularioSolicitacao.test.tsx</code>). Os 4 testes ficam vermelhos até você terminar.</p>
+    <p><b>O que fazer:</b> o mesmo que fizemos no formulário de ordens (encontro 17, slides 10 e 11). Abra o <code>FormularioOrdem.tsx</code> ao lado, como modelo.</p>
+    <ol>
+      <li>No <code>FormularioSolicitacao</code>, troque os <code>useState</code> dos campos por <code>useForm</code> com <code>zodResolver(esquemaNovaSolicitacao)</code> e <code>register</code>. Mostre a mensagem de cada campo com <code>errors</code>, com o <code>aria-invalid</code> e o <code>aria-describedby</code>.</li>
+      <li>A prop passa a ser só <code>aoRegistrar: (nova: NovaSolicitacao) =&gt; Promise&lt;ErrosCampos&gt;</code>: devolve os erros da API, e vazio quer dizer “registrou”. Os erros da API vão para o campo com <code>setError</code>, e o foco vai para o primeiro campo recusado (<code>{ shouldFocus: posicao === 0 }</code>), igual ao <code>criar</code> do <code>FormularioOrdem</code>: um dos testes confere o foco.</li>
+      <li>O botão não fica mais desabilitado esperando tudo preenchido: a pessoa clica e vê o que falta. Só fica desabilitado enquanto envia (<code>isSubmitting</code>).</li>
+      <li>Na <code>PaginaSolicitacoes</code>, o <code>registrar</code> devolve os erros da API, como o <code>criar</code> das ordens; saem os estados <code>estaEnviando</code> e <code>errosFormulario</code>. No <code>regras.ts</code>, apague o <code>validarNovaSolicitacao</code>: as regras moram no esquema.</li>
+      <li>Mantenha os rótulos dos campos como estão (“Tipo de serviço”, “Município”, “Bairro”, “Baixa”, “Média”, “Alta”, “O que o cliente relatou”): os testes procuram os campos por eles.</li>
+    </ol>
+    <p><b>Como conferir:</b> os 4 testes passam. No Chrome: clique em Registrar com tudo vazio e veja as mensagens; registre uma solicitação de verdade e veja o aviso.</p>
+    <details><summary>Dica 1: os botões de prioridade</summary><p>Cada um recebe o seu <code>value</code> (<code>Prioridade.BAIXA</code>, <code>Prioridade.MEDIA</code>, <code>Prioridade.ALTA</code>) e o mesmo <code>{...register("prioridade")}</code>. O <code>name</code>, o <code>checked</code> e o <code>onChange</code> saem: o <code>register</code> já põe o <code>name</code>.</p></details>
+    <details><summary>Dica 2: a caixa “rua toda”</summary><p>Ela não vai para a API, então não é campo do esquema: continua num <code>useState</code> comum. Quando é marcada, a prioridade vira alta com <code>setValue("prioridade", Prioridade.ALTA, { shouldValidate: true })</code>. Documentação: react-hook-form.com/docs/useform/setvalue.</p></details>
+    <details><summary>Dica 3: o tipo e o contador do relato</summary><p>A tela precisa do valor atual do tipo (para mostrar a caixa “rua toda”) e do relato (para o contador). Use <code>useWatch({ control, name: "tipo" })</code>, com o <code>control</code> que vem do <code>useForm</code>. Para o relato: <code>const relato = useWatch({ control, name: "relato" }) ?? "";</code>, porque o relato é opcional no esquema e pode vir <code>undefined</code>. Documentação: react-hook-form.com/docs/usewatch.</p></details>
+    <details><summary>Dica 4: o que vai no useForm</summary><p><code>defaultValues: { municipio: "", bairro: "", relato: "" }</code>. O tipo e a prioridade começam sem valor.</p></details>
+  </div>
+
+  <div class="cartao">
+    <h2>Exercício 4 · Escreva você os testes <span class="dica">(~30 min · encontro 18)</span></h2>
+    <p><b>Por que importa:</b> até aqui os testes vieram prontos. No dia a dia, quem escreve o código escreve o teste. Agora é a sua vez, num componente que já funciona: o <code>AcoesOrdem</code>, os botões do painel de uma ordem.</p>
+    <p><b>O que fazer:</b> crie <code>AcoesOrdem.test.tsx</code> ao lado do <code>AcoesOrdem.tsx</code>, com três testes:</p>
+    <ol>
+      <li>uma ordem programada mostra os botões “Iniciar execução” e “Registrar impedimento”, e não mostra “Concluir”;</li>
+      <li>clicar em “Iniciar execução” chama o <code>aoMudar</code> com <code>"em-execucao"</code> e a observação vazia;</li>
+      <li>numa ordem em execução, digitar “Troca do registro” na Observação e clicar em “Concluir” chama o <code>aoMudar</code> com <code>"concluida"</code> e esse texto.</li>
+    </ol>
+    <p>Use esta ordem de exemplo; cada teste troca só o status:</p>
+    <pre><code>const ordemExemplo: OrdemServico = {
+  numero: "OS-04151", solicitacao: "26-08815", equipe: "E02", nomeEquipe: "Equipe 02",
+  previsao: "2026-12-01", status: "programada", observacao: "",
+  tipo: "vazamento", municipio: "Salvador", bairro: "Pituba", prioridade: "alta",
+};</code></pre>
+    <p><b>Como conferir:</b> os seus 3 testes passam. E confira que eles testam de verdade: no <code>nomes.ts</code> das ordens, troque “Iniciar execução” por “Começar” e salve. Pelo menos um teste seu tem que ficar vermelho. Depois desfaça.</p>
+    <details><summary>Dica 1: desenhar o componente</summary><p><code>render(&lt;AcoesOrdem ordem={ordemExemplo} estaSalvando={false} erro="" aoMudar={aoMudar} aoFechar={vi.fn()} /&gt;)</code>, com <code>const aoMudar = vi.fn();</code>. Copie as três primeiras linhas de import do <code>FormularioOrdem.test.tsx</code> e acrescente <code>import type { OrdemServico } from "../tipos";</code> e <code>import { AcoesOrdem } from "./AcoesOrdem";</code>.</p></details>
+    <details><summary>Dica 2: conferir que um botão NÃO está na tela</summary><p>O <code>getByRole</code> falha se não achar. Para conferir a ausência, use <code>queryByRole</code>, que devolve <code>null</code>: <code>expect(screen.queryByRole("button", { name: "Concluir" })).not.toBeInTheDocument()</code>.</p></details>
+    <details><summary>Dica 3: a ordem em execução</summary><p><code>const emExecucao: OrdemServico = { ...ordemExemplo, status: "em-execucao" };</code>. O campo se acha com <code>screen.getByLabelText("Observação")</code>.</p></details>
+  </div>
+
+  <div class="cartao">
+    <h2>Bônus · Os testes da regra das urgentes <span class="dica">(~20 min · encontros 17 e 18)</span></h2>
+    <p>Para quem terminou tudo. No <code>regras.ts</code> de solicitações, a função <code>ehUrgente</code> diz se uma solicitação é urgente: prioridade alta e ainda não resolvida (aberta ou em atendimento). Crie <code>regras.test.ts</code> ao lado dela com quatro testes: alta e aberta é urgente; alta e em atendimento também; alta e concluída não é; média e aberta não é.</p>
+    <details><summary>Dica</summary><p>Monte uma <code>Solicitacao</code> urgente (com <code>numero</code>, <code>tipo</code>, <code>municipio</code>, <code>bairro</code>, <code>prioridade</code>, <code>abertura</code> e <code>status</code>) e, em cada teste, troque um campo só com os três pontinhos. É uma regra pura: <code>expect(ehUrgente(...)).toBe(true)</code>, sem <code>render</code>.</p></details>
+  </div>
+
+  <div class="cartao">
+    <h2>Antes de dar por pronto</h2>
+    <p>Rode <code>npm test</code>, <code>npm run lint</code> e <code>npm run build</code>. Os três sem erro querem dizer que o seu código está do jeito que uma equipe aceitaria num merge request, que é o assunto da próxima aula.</p>
+  </div>
+</main>
+</body>
+</html>

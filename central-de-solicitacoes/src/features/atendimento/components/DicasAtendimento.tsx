@@ -1,15 +1,15 @@
 import { useState } from "react";
 
 export function DicasAtendimento() {
-  const [aberto, setAberto] = useState(false);
+  const [estaAberto, setEstaAberto] = useState(false);
 
   return (
     <>
-      <button type="button" className="botao-secundario" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
-        {aberto ? "Ocultar dicas" : "Mostrar dicas"}
+      <button type="button" className="botao-secundario" aria-expanded={estaAberto} onClick={() => setEstaAberto(!estaAberto)}>
+        {estaAberto ? "Ocultar dicas" : "Mostrar dicas"}
       </button>
 
-      {aberto && (
+      {estaAberto && (
         <ul className="dicas">
           <li>Confirme a matrícula do imóvel: ela está na conta de água.</li>
           <li>Peça um ponto de referência, além do endereço.</li>

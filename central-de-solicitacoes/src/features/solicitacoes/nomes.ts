@@ -1,16 +1,21 @@
 import type { Tom } from "../../shared/ui/Selo";
+import { Prioridade, TipoServico } from "./constantes";
 import type { Status } from "./tipos";
 
 // Os nomes de exibição dos tipos e das prioridades
-export const nomesDosTipos = {
-  vazamento: "Vazamento",
-  "falta-agua": "Falta d'água",
-  religacao: "Religação",
+export const nomesTipos: Record<TipoServico, string> = {
+  [TipoServico.VAZAMENTO]: "Vazamento",
+  [TipoServico.FALTA_AGUA]: "Falta d'água",
+  [TipoServico.RELIGACAO]: "Religação",
 };
 
-export const nomesDasPrioridades = { baixa: "Baixa", media: "Média", alta: "Alta" };
+export const nomesPrioridades: Record<Prioridade, string> = {
+  [Prioridade.BAIXA]: "Baixa",
+  [Prioridade.MEDIA]: "Média",
+  [Prioridade.ALTA]: "Alta",
+};
 
-export const nomesDosStatus = {
+export const nomesStatus = {
   aberta: "Aberta",
   "em-atendimento": "Em atendimento",
   concluida: "Concluída",
@@ -18,7 +23,7 @@ export const nomesDosStatus = {
 };
 
 // A cor de cada status, pelo que ela comunica
-export const tonsDosStatus: Record<Status, Tom> = {
+export const tonsStatus: Record<Status, Tom> = {
   aberta: "informacao",
   "em-atendimento": "andamento",
   concluida: "sucesso",
@@ -26,7 +31,7 @@ export const tonsDosStatus: Record<Status, Tom> = {
 };
 
 // O texto do botão que leva a cada status
-export const acoesDosStatus = {
+export const acoesStatus = {
   aberta: "Reabrir",
   "em-atendimento": "Iniciar atendimento",
   concluida: "Concluir",

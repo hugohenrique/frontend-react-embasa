@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import type { ErrosDosCampos } from "../api";
-import type { NovaSolicitacao, Prioridade, TipoServico } from "../tipos";
+import type { ErrosCampos } from "../api";
+import { Prioridade, TipoServico } from "../constantes";
+import { nomesTipos } from "../nomes";
+import type { NovaSolicitacao } from "../tipos";
 
 const municipios = [
   "Salvador",
@@ -16,13 +18,13 @@ const LIMITE_RELATO = 500;
 
 type FormularioSolicitacaoProps = {
   aoRegistrar: (nova: NovaSolicitacao) => Promise<boolean>;
-  erros: ErrosDosCampos;
-  enviando: boolean;
+  erros: ErrosCampos;
+  estaEnviando: boolean;
 };
 
-export function FormularioSolicitacao({ aoRegistrar, erros, enviando }: FormularioSolicitacaoProps) {
+export function FormularioSolicitacao({ aoRegistrar, erros, estaEnviando }: FormularioSolicitacaoProps) {
   const [tipo, setTipo] = useState<TipoServico | "">("");
-  const [ruaToda, setRuaToda] = useState(false);
+  const [ehRuaToda, setEhRuaToda] = useState(false);
   const [municipio, setMunicipio] = useState("");
   const [bairro, setBairro] = useState("");
   const [prioridade, setPrioridade] = useState<Prioridade | "">("");
@@ -34,13 +36,13 @@ export function FormularioSolicitacao({ aoRegistrar, erros, enviando }: Formular
 
   function mudarTipo(novoTipo: TipoServico | "") {
     setTipo(novoTipo);
-    if (novoTipo !== "falta-agua") setRuaToda(false);
+    if (novoTipo !== TipoServico.FALTA_AGUA) setEhRuaToda(false);
   }
 
   // Regra de exemplo do curso: falta d'água na rua toda é prioridade alta
   function mudarRuaToda(marcado: boolean) {
-    setRuaToda(marcado);
-    if (marcado) setPrioridade("alta");
+    setEhRuaToda(marcado);
+    if (marcado) setPrioridade(Prioridade.ALTA);
   }
 
   async function registrar(evento: FormEvent<HTMLFormElement>) {
@@ -52,7 +54,7 @@ export function FormularioSolicitacao({ aoRegistrar, erros, enviando }: Formular
 
     // Só limpa o formulário se a API registrou
     setTipo("");
-    setRuaToda(false);
+    setEhRuaToda(false);
     setMunicipio("");
     setBairro("");
     setPrioridade("");
@@ -71,9 +73,10 @@ export function FormularioSolicitacao({ aoRegistrar, erros, enviando }: Formular
             onChange={(evento) => mudarTipo(evento.target.value as TipoServico | "")}
           >
             <option value="">Selecione o tipo</option>
-            <option value="vazamento">Vazamento</option>
-            <option value="falta-agua">Falta d'água</option>
-            <option value="religacao">Religação</option>
+            {/* A lista sai da constante: um tipo novo aparece aqui sem mexer no formulário */}
+            {Object.values(TipoServico).map((valor) => (
+              <option key={valor} value={valor}>{nomesTipos[valor]}</option>
+            ))}
           </select>
         </div>
 
@@ -91,12 +94,12 @@ export function FormularioSolicitacao({ aoRegistrar, erros, enviando }: Formular
           </select>
         </div>
 
-        {tipo === "falta-agua" && (
+        {tipo === TipoServico.FALTA_AGUA && (
           <div className="opcao campo-inteiro">
             <input
               type="checkbox"
               id="nova-rua-toda"
-              checked={ruaToda}
+              checked={ehRuaToda}
               onChange={(evento) => mudarRuaToda(evento.target.checked)}
             />
             <label htmlFor="nova-rua-toda">Falta d'água na rua toda, não só no imóvel</label>
@@ -124,9 +127,9 @@ export function FormularioSolicitacao({ aoRegistrar, erros, enviando }: Formular
                 type="radio"
                 id="nova-baixa"
                 name="nova-prioridade"
-                checked={prioridade === "baixa"}
-                disabled={ruaToda}
-                onChange={() => setPrioridade("baixa")}
+                checked={prioridade === Prioridade.BAIXA}
+                disabled={ehRuaToda}
+                onChange={() => setPrioridade(Prioridade.BAIXA)}
               />
               <label htmlFor="nova-baixa">Baixa</label>
             </div>
@@ -135,9 +138,9 @@ export function FormularioSolicitacao({ aoRegistrar, erros, enviando }: Formular
                 type="radio"
                 id="nova-media"
                 name="nova-prioridade"
-                checked={prioridade === "media"}
-                disabled={ruaToda}
-                onChange={() => setPrioridade("media")}
+                checked={prioridade === Prioridade.MEDIA}
+                disabled={ehRuaToda}
+                onChange={() => setPrioridade(Prioridade.MEDIA)}
               />
               <label htmlFor="nova-media">Média</label>
             </div>
@@ -146,8 +149,8 @@ export function FormularioSolicitacao({ aoRegistrar, erros, enviando }: Formular
                 type="radio"
                 id="nova-alta"
                 name="nova-prioridade"
-                checked={prioridade === "alta"}
-                onChange={() => setPrioridade("alta")}
+                checked={prioridade === Prioridade.ALTA}
+                onChange={() => setPrioridade(Prioridade.ALTA)}
               />
               <label htmlFor="nova-alta">Alta</label>
             </div>
@@ -172,8 +175,8 @@ export function FormularioSolicitacao({ aoRegistrar, erros, enviando }: Formular
         </div>
       </div>
 
-      <button type="submit" disabled={!podeRegistrar || enviando}>
-        {enviando ? "Registrando…" : "Registrar solicitação"}
+      <button type="submit" disabled={!podeRegistrar || estaEnviando}>
+        {estaEnviando ? "Registrando…" : "Registrar solicitação"}
       </button>
     </form>
   );

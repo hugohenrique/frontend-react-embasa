@@ -40,10 +40,10 @@ export function useCarregar<T>(chave: string, buscar: () => Promise<T>) {
   }
 
   // O botão "Tentar de novo": mostra o carregando e busca
-  function tentarDeNovo() {
+  function tentarNovamente() {
     setSituacao("carregando");
     recarregar();
   }
 
-  return { dados, situacao, setDados, recarregar, tentarDeNovo };
+  return { dados, situacao, setDados, recarregar, tentarNovamente };
 }

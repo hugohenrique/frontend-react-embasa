@@ -1,5 +1,5 @@
 // A camada de acesso à API de ordens de serviço. Mesmo padrão do api.ts de solicitações.
-import type { Equipe, NovaOrdem, OrdemDeServico, StatusOrdem } from "./tipos";
+import type { Equipe, NovaOrdem, OrdemServico, StatusOrdem } from "./tipos";
 
 const ENDERECO = "/api/ordens";
 export const POR_PAGINA = 20;
@@ -13,29 +13,29 @@ export type ConsultaOrdens = {
 };
 
 // Os erros por campo que a API devolve com o 422
-export type ErrosDosCampos = Record<string, string>;
+export type ErrosCampos = Record<string, string>;
 
 // Criar uma ordem tem três respostas: criada, campos recusados (422) ou conflito (409)
 export type ResultadoCriacao =
-  | { tipo: "criada"; ordem: OrdemDeServico }
-  | { tipo: "recusada"; campos: ErrosDosCampos }
+  | { tipo: "criada"; ordem: OrdemServico }
+  | { tipo: "recusada"; campos: ErrosCampos }
   | { tipo: "conflito"; mensagem: string };
 
 // Mudar o status: mudou, campo recusado (422) ou conflito (409)
 export type ResultadoMudanca =
-  | { tipo: "alterada"; ordem: OrdemDeServico }
-  | { tipo: "recusada"; campos: ErrosDosCampos }
+  | { tipo: "alterada"; ordem: OrdemServico }
+  | { tipo: "recusada"; campos: ErrosCampos }
   | { tipo: "conflito"; mensagem: string };
 
 // Uma página da lista, como a API devolve
-export type PaginaDeOrdens = {
-  itens: OrdemDeServico[];
+export type OrdensPaginadas = {
+  itens: OrdemServico[];
   total: number;
   pagina: number;
   porPagina: number;
 };
 
-export async function listarOrdens(consulta: ConsultaOrdens): Promise<PaginaDeOrdens> {
+export async function listarOrdens(consulta: ConsultaOrdens): Promise<OrdensPaginadas> {
   const parametros = new URLSearchParams();
   parametros.set("pagina", String(consulta.pagina));
   parametros.set("porPagina", String(POR_PAGINA));
@@ -45,7 +45,7 @@ export async function listarOrdens(consulta: ConsultaOrdens): Promise<PaginaDeOr
   if (!resposta.ok) {
     throw new Error(`A API respondeu ${resposta.status} ao listar as ordens.`);
   }
-  return (await resposta.json()) as PaginaDeOrdens;
+  return (await resposta.json()) as OrdensPaginadas;
 }
 
 // As equipes de campo, para o select do formulário
@@ -65,7 +65,7 @@ export async function criarOrdem(nova: NovaOrdem): Promise<ResultadoCriacao> {
     body: JSON.stringify(nova),
   });
   if (resposta.status === 422) {
-    const corpo = (await resposta.json()) as { campos: ErrosDosCampos };
+    const corpo = (await resposta.json()) as { campos: ErrosCampos };
     return { tipo: "recusada", campos: corpo.campos };
   }
   if (resposta.status === 409) {
@@ -75,11 +75,11 @@ export async function criarOrdem(nova: NovaOrdem): Promise<ResultadoCriacao> {
   if (!resposta.ok) {
     throw new Error(`A API respondeu ${resposta.status} ao criar a ordem.`);
   }
-  return { tipo: "criada", ordem: (await resposta.json()) as OrdemDeServico };
+  return { tipo: "criada", ordem: (await resposta.json()) as OrdemServico };
 }
 
 // Muda o status de uma ordem. 422 e 409 são respostas, não falhas.
-export async function mudarStatusDaOrdem(
+export async function mudarStatusOrdem(
   numero: string,
   status: StatusOrdem,
   observacao: string
@@ -90,7 +90,7 @@ export async function mudarStatusDaOrdem(
     body: JSON.stringify({ status, observacao }),
   });
   if (resposta.status === 422) {
-    const corpo = (await resposta.json()) as { campos: ErrosDosCampos };
+    const corpo = (await resposta.json()) as { campos: ErrosCampos };
     return { tipo: "recusada", campos: corpo.campos };
   }
   if (resposta.status === 409) {
@@ -100,5 +100,5 @@ export async function mudarStatusDaOrdem(
   if (!resposta.ok) {
     throw new Error(`A API respondeu ${resposta.status} ao mudar a ordem ${numero}.`);
   }
-  return { tipo: "alterada", ordem: (await resposta.json()) as OrdemDeServico };
+  return { tipo: "alterada", ordem: (await resposta.json()) as OrdemServico };
 }

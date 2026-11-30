@@ -7,7 +7,7 @@ import { Carregamento } from "../../shared/ui/Carregamento";
 import { buscarSolicitacao, mudarStatus } from "./api";
 import { HistoricoSolicitacao } from "./components/HistoricoSolicitacao";
 import { SeloStatus } from "./components/SeloStatus";
-import { acoesDosStatus, nomesDasPrioridades, nomesDosTipos } from "./nomes";
+import { acoesStatus, nomesPrioridades, nomesTipos } from "./nomes";
 import { proximosStatus } from "./regras";
 import type { Solicitacao, Status } from "./tipos";
 
@@ -19,8 +19,8 @@ type DetalheSolicitacaoProps = {
 // O painel de uma solicitação. Como a página, ele guarda estado e busca na API;
 // por isso fica na raiz da feature, e não em components.
 export function DetalheSolicitacao({ numero, aoAlterar }: DetalheSolicitacaoProps) {
-  const [salvando, setSalvando] = useState(false);
-  const [erroDaAcao, setErroDaAcao] = useState("");
+  const [estaSalvando, setEstaSalvando] = useState(false);
+  const [erroAcao, setErroAcao] = useState("");
   const [observacao, setObservacao] = useState("");
   // A mesma sessão do cabeçalho, lida aqui também: nenhuma Prop passou por isso
   const { usuario } = useSessao();
@@ -38,8 +38,8 @@ export function DetalheSolicitacao({ numero, aoAlterar }: DetalheSolicitacaoProp
 
   // Pede a mudança à API e mostra o que ela respondeu
   async function mudarPara(status: Status) {
-    setSalvando(true);
-    setErroDaAcao("");
+    setEstaSalvando(true);
+    setErroAcao("");
     try {
       const resultado = await mudarStatus(numero, status, observacao);
       if (resultado.tipo === "alterada") {
@@ -47,19 +47,19 @@ export function DetalheSolicitacao({ numero, aoAlterar }: DetalheSolicitacaoProp
         aoAlterar(resultado.solicitacao);
         setObservacao("");
       } else if (resultado.tipo === "recusada") {
-        setErroDaAcao(Object.values(resultado.campos).join(" "));
+        setErroAcao(Object.values(resultado.campos).join(" "));
       } else {
         // Conflito: outra pessoa mudou antes. Mostra o aviso e busca a versão atual.
-        setErroDaAcao(resultado.mensagem);
+        setErroAcao(resultado.mensagem);
         const atual = await buscarSolicitacao(numero);
         painel.setDados(atual);
         aoAlterar(atual);
       }
     } catch (erro) {
       console.error(erro);
-      setErroDaAcao("Não foi possível salvar agora. Tente de novo em instantes.");
+      setErroAcao("Não foi possível salvar agora. Tente de novo em instantes.");
     } finally {
-      setSalvando(false);
+      setEstaSalvando(false);
     }
   }
 
@@ -75,16 +75,16 @@ export function DetalheSolicitacao({ numero, aoAlterar }: DetalheSolicitacaoProp
         situacao={painel.situacao}
         carregando="Carregando…"
         erro="Não foi possível abrir a solicitação."
-        aoTentarDeNovo={painel.tentarDeNovo}
+        aoTentarNovamente={painel.tentarNovamente}
       >
         {/* O conteúdo é calculado antes de o Carregamento decidir: o detalhe ainda pode ser null */}
         {detalhe && (
           <>
             <SeloStatus status={detalhe.status} />
             <dl className="ficha">
-              <dt>Serviço</dt><dd>{nomesDosTipos[detalhe.tipo]}</dd>
+              <dt>Serviço</dt><dd>{nomesTipos[detalhe.tipo]}</dd>
               <dt>Local</dt><dd>{detalhe.bairro}, {detalhe.municipio}</dd>
-              <dt>Prioridade</dt><dd>{nomesDasPrioridades[detalhe.prioridade]}</dd>
+              <dt>Prioridade</dt><dd>{nomesPrioridades[detalhe.prioridade]}</dd>
               <dt>Abertura</dt><dd>{formatarData(detalhe.abertura)}</dd>
               <dt>Relato</dt><dd>{detalhe.relato || "Sem relato."}</dd>
             </dl>
@@ -99,11 +99,11 @@ export function DetalheSolicitacao({ numero, aoAlterar }: DetalheSolicitacaoProp
                   maxLength={300}
                   value={observacao}
                   onChange={(evento) => setObservacao(evento.target.value)}
-                  aria-invalid={erroDaAcao ? true : undefined}
-                  aria-describedby={erroDaAcao ? "detalhe-observacao-erro" : "detalhe-observacao-dica"}
+                  aria-invalid={erroAcao ? true : undefined}
+                  aria-describedby={erroAcao ? "detalhe-observacao-erro" : "detalhe-observacao-dica"}
                 />
-                {erroDaAcao ? (
-                  <p className="erro-campo" id="detalhe-observacao-erro" role="alert">{erroDaAcao}</p>
+                {erroAcao ? (
+                  <p className="erro-campo" id="detalhe-observacao-erro" role="alert">{erroAcao}</p>
                 ) : (
                   <p className="contador" id="detalhe-observacao-dica">Obrigatória para concluir ou cancelar.</p>
                 )}
@@ -113,10 +113,10 @@ export function DetalheSolicitacao({ numero, aoAlterar }: DetalheSolicitacaoProp
                       key={proximo}
                       type="button"
                       className={proximo === "cancelada" ? "botao-secundario" : undefined}
-                      disabled={salvando}
+                      disabled={estaSalvando}
                       onClick={() => mudarPara(proximo)}
                     >
-                      {acoesDosStatus[proximo]}
+                      {acoesStatus[proximo]}
                     </button>
                   ))}
                 </div>

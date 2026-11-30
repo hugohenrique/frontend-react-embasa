@@ -1,8 +1,6 @@
 // Os tipos das ordens de serviço, como a API da Central devolve (módulo fictício do curso).
 import type { Prioridade, TipoServico } from "../solicitacoes";
 
-export type { NovaOrdem } from "./esquemas";
-
 export type StatusOrdem = "programada" | "em-execucao" | "concluida" | "impedida";
 
 // Uma equipe de campo, como a API lista em /api/equipes
@@ -12,15 +10,11 @@ export type Equipe = {
   base: string;
 };
 
-/*
-export type NovaOrdem = {
-  solicitacao: string;
-  equipe: string;
-  previsao: string;
-};
-*/
+// O que o formulário manda para criar uma ordem: agora o tipo sai do esquema
+export type { NovaOrdem } from "./esquemas";
+
 // Uma ordem de serviço: o trabalho de campo que resolve uma solicitação
-export type OrdemDeServico = {
+export type OrdemServico = {
   numero: string;
   solicitacao: string;
   equipe: string;

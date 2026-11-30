@@ -1,9 +1,9 @@
 import { formatarData } from "../../../shared/datas";
-import type { OrdemDeServico } from "../tipos";
+import type { OrdemServico } from "../tipos";
 import { SeloOrdem } from "./SeloOrdem";
 
 type TabelaOrdensProps = {
-  ordens: OrdemDeServico[];
+  ordens: OrdemServico[];
   total: number;
   selecionada: string | null;
   aoSelecionar: (numero: string) => void;
