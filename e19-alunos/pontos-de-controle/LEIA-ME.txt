@@ -1,0 +1,40 @@
+PONTOS DE CONTROLE DO ENCONTRO 19
+
+Cada pasta guarda a src e o vite.config.ts como ficam num momento da aula.
+
+  0-inicio                 ponto de partida: a Central com as respostas da prática de 30/11
+                           (usado na correção, no começo da aula)
+  1-provedor               o cache criado e entregue no main.tsx (slide 8)
+  2-consulta-ordens        ordens e equipes com useQuery (slide 11)
+  3-consulta-solicitacoes  as solicitações com useQuery (slide 16)
+  4-mutacao                a mudança de status das ordens com useMutation (slide 19)
+  5-erros-globais          os erros registrados num lugar só (slide 21)
+  6-painel                 o painel da solicitação, sem o useCarregar (final da aula)
+  extra-1-devtools         atividade extra 1
+  extra-2-tempo-equipes    atividade extra 2
+
+PACOTE DE HOJE
+A partir do ponto 1-provedor, rode uma vez, num terminal do VS Code,
+dentro de central-de-solicitacoes:
+  npm i @tanstack/react-query
+
+Para os pontos dos extras, também:
+  npm i -D @tanstack/react-query-devtools
+
+Os pacotes da etapa 4 continuam necessários.
+
+ATENÇÃO NO PONTO 6-painel
+O arquivo shared/hooks/useCarregar.ts foi apagado. Apague a sua src
+inteira antes de colar a do ponto, para ele não ficar sobrando.
+
+COMO USAR
+1. No VS Code, apague a pasta src do seu projeto (botão direito > Delete).
+2. Copie a pasta src do ponto escolhido e cole dentro de central-de-solicitacoes.
+3. Copie também o vite.config.ts para a raiz do projeto, substituindo o que existe.
+
+Atenção: isso substitui o que você escreveu. Para guardar a sua versão,
+mova a sua pasta src para fora de central-de-solicitacoes (por exemplo,
+para a Área de Trabalho). Uma cópia dentro do projeto faz o Vitest
+contar os testes em dobro.
+
+A API é a mesma do encontro 13: não há nada para atualizar nela.
