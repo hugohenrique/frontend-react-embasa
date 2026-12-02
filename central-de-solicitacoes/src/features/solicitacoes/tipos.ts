@@ -1,8 +1,7 @@
-import type { Prioridade, TipoServico } from "./constantes";
+import type { Prioridade, Status, TipoServico } from "./constantes";
 
 // Os tipos do domínio. O tipo de serviço e a prioridade saem das constantes.
-export type { Prioridade, TipoServico };
-export type Status = "aberta" | "em-atendimento" | "concluida" | "cancelada";
+export type { Prioridade, Status, TipoServico };
 
 // Uma solicitação de serviço completa
 export type Solicitacao = {

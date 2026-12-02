@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -12,7 +13,9 @@ export default defineConfig({
     },
   },
   test: {
+    // Os testes de tela rodam num navegador simulado, o jsdom
     environment: 'jsdom',
-    setupFiles: ['./src/configuracaoTestes.ts']
-  }
-});
+    // Roda antes de cada arquivo de teste
+    setupFiles: ['./src/configuracaoTestes.ts'],
+  },
+})

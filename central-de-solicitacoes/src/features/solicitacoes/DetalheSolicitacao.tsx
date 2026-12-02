@@ -1,66 +1,72 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { useCarregar } from "../../shared/hooks/useCarregar";
 import { useSessao } from "../../shared/sessao/SessaoContext";
 import { formatarData } from "../../shared/datas";
 import { Carregamento } from "../../shared/ui/Carregamento";
 import { buscarSolicitacao, mudarStatus } from "./api";
 import { HistoricoSolicitacao } from "./components/HistoricoSolicitacao";
 import { SeloStatus } from "./components/SeloStatus";
-import { acoesStatus, nomesPrioridades, nomesTipos } from "./nomes";
+import { acoesStatus, nomesPrioridades, nomesStatus, nomesTipos } from "./nomes";
 import { proximosStatus } from "./regras";
-import type { Solicitacao, Status } from "./tipos";
+import { Status } from "./constantes";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { clienteConsultas } from "../../app/clienteConsultas";
+import { sitaucaoConsulta } from "../../shared/consultas/situacaoConsulta";
+import { useMostrarAviso } from "../../shared/avisos/useMostrarAviso";
 
 type DetalheSolicitacaoProps = {
   numero: string;
-  aoAlterar: (solicitacao: Solicitacao) => void;
 };
 
 // O painel de uma solicitação. Como a página, ele guarda estado e busca na API;
 // por isso fica na raiz da feature, e não em components.
-export function DetalheSolicitacao({ numero, aoAlterar }: DetalheSolicitacaoProps) {
-  const [estaSalvando, setEstaSalvando] = useState(false);
+export function DetalheSolicitacao({ numero }: DetalheSolicitacaoProps) {
   const [erroAcao, setErroAcao] = useState("");
   const [observacao, setObservacao] = useState("");
   // A mesma sessão do cabeçalho, lida aqui também: nenhuma Prop passou por isso
   const { usuario } = useSessao();
+  const mostrarAviso = useMostrarAviso();
 
-  // A chave é o número: outra solicitação, outra busca
-  const painel = useCarregar(numero, () => buscarSolicitacao(numero));
-  const detalhe = painel.dados;
+  const painel = useQuery({
+    queryKey: ["solicitacao", numero],
+    queryFn: () => buscarSolicitacao(numero)
+  });
+
+  const detalhe = painel.data;
 
   // Só o supervisor cancela. Esconder o botão ajuda quem usa; quem garante a regra é a API.
   const acoesPermitidas = detalhe
     ? proximosStatus(detalhe.status).filter(
-        (proximo) => proximo !== "cancelada" || usuario?.perfil === "supervisor",
+        (proximo) => proximo !== Status.CANCELADA || usuario?.perfil === "supervisor",
       )
     : [];
 
-  // Pede a mudança à API e mostra o que ela respondeu
-  async function mudarPara(status: Status) {
-    setEstaSalvando(true);
-    setErroAcao("");
-    try {
-      const resultado = await mudarStatus(numero, status, observacao);
-      if (resultado.tipo === "alterada") {
-        painel.setDados(resultado.solicitacao);
-        aoAlterar(resultado.solicitacao);
-        setObservacao("");
-      } else if (resultado.tipo === "recusada") {
+  const mudanca = useMutation({
+    mutationFn: (status: Status) => mudarStatus(numero, status, observacao),
+    onSuccess: (resultado) => {
+      if (resultado.tipo === "recusada") {
         setErroAcao(Object.values(resultado.campos).join(" "));
-      } else {
-        // Conflito: outra pessoa mudou antes. Mostra o aviso e busca a versão atual.
-        setErroAcao(resultado.mensagem);
-        const atual = await buscarSolicitacao(numero);
-        painel.setDados(atual);
-        aoAlterar(atual);
+        return;
       }
-    } catch (erro) {
-      console.error(erro);
-      setErroAcao("Não foi possível salvar agora. Tente de novo em instantes.");
-    } finally {
-      setEstaSalvando(false);
+      if (resultado.tipo === "alterada") {
+        setObservacao("");
+        mostrarAviso(`Solicitação ${resultado.solicitacao.numero}: ${nomesStatus[resultado.solicitacao.status].toLowerCase()}.`);
+        return;
+      } else {
+        setErroAcao(resultado.mensagem);
+      }
+
+      clienteConsultas.invalidateQueries({ queryKey: ["solicitacao", numero] });
+      clienteConsultas.invalidateQueries({ queryKey: ["solicitacoes"] })
+    },
+    onError: () => {
+      setErroAcao("Não foi possivel salvar");
     }
+  });
+
+  async function mudarPara(status: Status) {
+    setErroAcao("");
+    mudanca.mutate(status);
   }
 
   return (
@@ -72,10 +78,10 @@ export function DetalheSolicitacao({ numero, aoAlterar }: DetalheSolicitacaoProp
       </div>
 
       <Carregamento
-        situacao={painel.situacao}
+        situacao={sitaucaoConsulta(painel)}
         carregando="Carregando…"
         erro="Não foi possível abrir a solicitação."
-        aoTentarNovamente={painel.tentarNovamente}
+        aoTentarNovamente={() => painel.refetch()}
       >
         {/* O conteúdo é calculado antes de o Carregamento decidir: o detalhe ainda pode ser null */}
         {detalhe && (
@@ -112,8 +118,8 @@ export function DetalheSolicitacao({ numero, aoAlterar }: DetalheSolicitacaoProp
                     <button
                       key={proximo}
                       type="button"
-                      className={proximo === "cancelada" ? "botao-secundario" : undefined}
-                      disabled={estaSalvando}
+                      className={proximo === Status.CANCELADA ? "botao-secundario" : undefined}
+                      disabled={mudanca.isPending}
                       onClick={() => mudarPara(proximo)}
                     >
                       {acoesStatus[proximo]}

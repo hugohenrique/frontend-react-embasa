@@ -16,3 +16,13 @@ export const Prioridade = {
 } as const;
 
 export type Prioridade = (typeof Prioridade)[keyof typeof Prioridade];
+
+// Desafio: os status de uma solicitação, também numa constante
+export const Status = {
+  ABERTA: "aberta",
+  EM_ATENDIMENTO: "em-atendimento",
+  CONCLUIDA: "concluida",
+  CANCELADA: "cancelada",
+} as const;
+
+export type Status = (typeof Status)[keyof typeof Status];

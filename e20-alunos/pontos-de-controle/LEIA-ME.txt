@@ -1,0 +1,30 @@
+PONTOS DE CONTROLE DO ENCONTRO 20
+
+Cada pasta guarda a src e o vite.config.ts como ficam num momento da aula.
+
+  0-inicio            ponto de partida: a Central do fim do encontro 19,
+                      sem comentários e com todo if em bloco
+  1-descricao         o texto da página de solicitações (slide 9)
+  2-retorno-cliente   o cartão de retorno ao cliente, feito numa branch (slide 11)
+  3-nova-ordem        o cartão de nova ordem, na feature do Gitflow (slide 19)
+  4-hotfix            o título das ordens, no hotfix 1.0.1 (slide 21)
+
+Os pontos não guardam o histórico do Git. Se você se perder, copie o
+arquivo do ponto por cima do seu e faça o commit que faltou.
+
+PACOTES
+Nada novo para instalar: são os mesmos do encontro 19.
+É preciso ter o Git instalado (git --version no terminal).
+Se não tiver: git-scm.com, Download for Windows, tudo no padrão.
+
+COMO USAR O 0-inicio
+1. No VS Code, apague a pasta src do seu projeto (botão direito > Delete).
+2. Copie a pasta src do 0-inicio e cole dentro de central-de-solicitacoes.
+3. Copie também o vite.config.ts para a raiz do projeto, substituindo o que existe.
+
+Para guardar a sua versão antes, mova a sua pasta src para fora de
+central-de-solicitacoes (por exemplo, para a Área de Trabalho).
+A partir de hoje, o jeito melhor é outro: faça um commit antes de
+copiar um ponto de controle, e o seu trabalho fica no histórico.
+
+A API é a mesma do encontro 13: não há nada para atualizar nela.

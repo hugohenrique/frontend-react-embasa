@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DicasAtendimento, TentativasContato } from "../atendimento";
 import { useMostrarAviso } from "../../shared/avisos/useMostrarAviso";
-import { useCarregar } from "../../shared/hooks/useCarregar";
 import { Carregamento } from "../../shared/ui/Carregamento";
 import { Cartao } from "../../shared/ui/Cartao";
 import { Paginacao } from "../../shared/ui/Paginacao";
@@ -12,20 +12,16 @@ import { TabelaSolicitacoes } from "./components/TabelaSolicitacoes";
 import { listarSolicitacoes, POR_PAGINA, registrarSolicitacao } from "./api";
 import { DetalheSolicitacao } from "./DetalheSolicitacao";
 import type { ErrosCampos } from "./api";
-import { nomesStatus } from "./nomes";
-import { ehUrgente, validarNovaSolicitacao } from "./regras";
+import { ehUrgente } from "./regras";
 import type { Filtros } from "./regras";
-import type { NovaSolicitacao, Solicitacao } from "./tipos";
+import type { NovaSolicitacao } from "./tipos";
+import { sitaucaoConsulta } from "../../shared/consultas/situacaoConsulta";
 
 const FILTROS_INICIAIS: Filtros = { prioridade: "todas", busca: "" };
 
-// A página: guarda o estado da tela e compõe os componentes.
-// As regras vêm de regras.ts; a apresentação, dos componentes.
 export function PaginaSolicitacoes() {
   const [pagina, setPagina] = useState(1);
   const mostrarAviso = useMostrarAviso();
-  const [estaEnviando, setEstaEnviando] = useState(false);
-  const [errosFormulario, setErrosFormulario] = useState<ErrosCampos>({});
   const [filtros, setFiltros] = useState<Filtros>(FILTROS_INICIAIS);
 
   // A solicitação aberta vem do endereço: /solicitacoes/26-08815
@@ -33,55 +29,39 @@ export function PaginaSolicitacoes() {
   const selecionada = numero ?? null;
   const navigate = useNavigate();
 
-  // A consulta vira a chave: mudou um filtro ou a página, o hook busca de novo
   const consulta = { ...filtros, pagina };
-  const solicitacoes = useCarregar(JSON.stringify(consulta), () => listarSolicitacoes(consulta));
-  const lista = solicitacoes.dados?.itens ?? [];
-  const total = solicitacoes.dados?.total ?? 0;
+  const clienteConsultas = useQueryClient();
+
+  const solicitacoes = useQuery({
+    queryKey: ["solicitacoes", consulta],
+    queryFn: () => listarSolicitacoes(consulta),
+    placeholderData: keepPreviousData
+  });
+
+  const lista = solicitacoes.data?.itens ?? [];
+  const total = solicitacoes.data?.total ?? 0;
 
   // A lista já vem filtrada da API: as urgentes são as desta página
   const urgentes = lista.filter(ehUrgente);
   const totalPaginas = Math.ceil(total / POR_PAGINA);
 
-  // Envia para a API. Devolve true se registrou, para o formulário saber se limpa os campos.
-  async function registrar(nova: NovaSolicitacao): Promise<boolean> {
-    // O mesmo das ordens: confere aqui primeiro; achou erro, nem chama a API
-    const errosLocais = validarNovaSolicitacao(nova);
-    if (Object.keys(errosLocais).length > 0) {
-      setErrosFormulario(errosLocais);
-      return false;
-    }
-
-    setEstaEnviando(true);
-    setErrosFormulario({});
+  // Envia para a API e devolve os erros que ela apontou. Vazio quer dizer "registrou".
+  // Quem mostra os erros agora é o formulário.
+  async function registrar(nova: NovaSolicitacao): Promise<ErrosCampos> {
     try {
       const resultado = await registrarSolicitacao(nova);
-      if (resultado.tipo === "recusada") {
-        setErrosFormulario(resultado.campos);
-        return false;
-      }
+      if (resultado.tipo === "recusada") return resultado.campos;
       const registrada = resultado.solicitacao;
       // A nova é a mais recente: volta para a página 1, busca de novo e abre o painel dela
       setPagina(1);
-      solicitacoes.recarregar();
+      clienteConsultas.invalidateQueries({ queryKey: ["solicitacoes"] });
       mostrarAviso(`Solicitação ${registrada.numero} registrada.`);
       navigate(`/solicitacoes/${registrada.numero}`);
-      return true;
+      return {};
     } catch (erro) {
       console.error(erro);
-      setErrosFormulario({ geral: "Não foi possível registrar agora. Tente de novo em instantes." });
-      return false;
-    } finally {
-      setEstaEnviando(false);
+      return { geral: "Não foi possível registrar agora. Tente de novo em instantes." };
     }
-  }
-
-  // O painel avisa que a solicitação mudou: a lista troca só aquela, sem buscar tudo de novo
-  function aoAlterar(alterada: Solicitacao) {
-    solicitacoes.setDados((atual) =>
-      atual && { ...atual, itens: atual.itens.map((s) => (s.numero === alterada.numero ? alterada : s)) },
-    );
-    mostrarAviso(`Solicitação ${alterada.numero}: ${nomesStatus[alterada.status].toLowerCase()}.`);
   }
 
   // Filtro novo, resultado novo: volta para a página 1
@@ -117,20 +97,16 @@ export function PaginaSolicitacoes() {
       </Cartao>
 
       <Cartao titulo="Nova solicitação">
-        <FormularioSolicitacao
-          aoRegistrar={registrar}
-          erros={errosFormulario}
-          estaEnviando={estaEnviando}
-        />
+        <FormularioSolicitacao aoRegistrar={registrar} />
       </Cartao>
 
       <div className={selecionada ? "mestre-detalhe com-detalhe" : "mestre-detalhe"}>
         <Cartao titulo="Solicitações recentes">
           <Carregamento
-            situacao={solicitacoes.situacao}
+            situacao={sitaucaoConsulta(solicitacoes)}
             carregando="Carregando as solicitações…"
             erro="Não foi possível carregar as solicitações."
-            aoTentarNovamente={solicitacoes.tentarNovamente}
+            aoTentarNovamente={() => solicitacoes.refetch()}
           >
             <FiltrosSolicitacoes filtros={filtros} aoMudar={mudarFiltros} />
             <TabelaSolicitacoes
@@ -147,12 +123,11 @@ export function PaginaSolicitacoes() {
           <DetalheSolicitacao
             key={selecionada}
             numero={selecionada}
-            aoAlterar={aoAlterar}
           />
         )}
       </div>
 
-      {solicitacoes.situacao === "pronto" && (
+      {solicitacoes.isSuccess && (
         <Cartao titulo="Retorno ao cliente">
           <p>Antes de enviar a equipe, o atendimento liga para confirmar o endereço. Aparecem aqui as urgentes da tabela: prioridade alta e ainda não resolvidas.</p>
           {urgentes.length === 0 ? (

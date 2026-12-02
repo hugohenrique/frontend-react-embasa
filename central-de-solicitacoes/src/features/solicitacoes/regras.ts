@@ -1,8 +1,7 @@
 // Regras de negócio da Central de Solicitações.
 // Funções puras: recebem dados e devolvem dados. Não usam React e não mexem na tela.
-import type { ErrosCampos } from "./api";
-import { Prioridade } from "./constantes";
-import type { NovaSolicitacao, Solicitacao, Status } from "./tipos";
+import { Prioridade, Status } from "./constantes";
+import type { Solicitacao } from "./tipos";
 
 export type FiltroPrioridade = Prioridade | "todas";
 
@@ -16,29 +15,19 @@ export type Filtros = {
 export function ehUrgente(solicitacao: Solicitacao): boolean {
   return (
     solicitacao.prioridade === Prioridade.ALTA &&
-    (solicitacao.status === "aberta" || solicitacao.status === "em-atendimento")
+    (solicitacao.status === Status.ABERTA || solicitacao.status === Status.EM_ATENDIMENTO)
   );
 }
 
 // Para onde cada status pode ir. É a mesma regra da API: a tela usa para mostrar
 // só os botões possíveis, e a API confere de novo, porque é ela quem decide.
 const TRANSICOES: Record<Status, Status[]> = {
-  aberta: ["em-atendimento", "cancelada"],
-  "em-atendimento": ["concluida", "cancelada"],
-  concluida: [],
-  cancelada: [],
+  [Status.ABERTA]: [Status.EM_ATENDIMENTO, Status.CANCELADA],
+  [Status.EM_ATENDIMENTO]: [Status.CONCLUIDA, Status.CANCELADA],
+  [Status.CONCLUIDA]: [],
+  [Status.CANCELADA]: [],
 };
 
 export function proximosStatus(status: Status): Status[] {
   return TRANSICOES[status];
-}
-
-// As duas regras da API que o navegador consegue conferir antes de enviar
-export function validarNovaSolicitacao(nova: NovaSolicitacao): ErrosCampos {
-  const erros: ErrosCampos = {};
-  if (nova.bairro.trim().length < 3) erros.bairro = "Informe o bairro, com pelo menos 3 letras.";
-  if (nova.prioridade === Prioridade.ALTA && (nova.relato ?? "").trim().length < 10) {
-    erros.relato = "Prioridade alta exige um relato com pelo menos 10 caracteres.";
-  }
-  return erros;
 }
