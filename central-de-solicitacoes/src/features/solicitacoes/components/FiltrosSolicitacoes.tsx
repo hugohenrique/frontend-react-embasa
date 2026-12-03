@@ -7,7 +7,6 @@ type FiltrosSolicitacoesProps = {
   aoMudar: (filtros: Filtros) => void;
 };
 
-// Campos controlados por quem usa o componente: ele mostra os filtros e avisa quando mudam
 export function FiltrosSolicitacoes({ filtros, aoMudar }: FiltrosSolicitacoesProps) {
   return (
     <>

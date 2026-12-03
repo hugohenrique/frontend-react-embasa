@@ -4,7 +4,6 @@ import { describe, expect, test, vi } from "vitest";
 import type { OrdemServico } from "../tipos";
 import { AcoesOrdem } from "./AcoesOrdem";
 
-// Uma ordem de exemplo: cada teste troca só o status
 const ordemExemplo: OrdemServico = {
   numero: "OS-04151",
   solicitacao: "26-08815",

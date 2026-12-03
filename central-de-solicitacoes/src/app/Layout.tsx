@@ -3,9 +3,7 @@ import { ProvedorAvisos } from "../shared/avisos/ProvedorAvisos";
 import { Cabecalho } from "../shared/ui/Cabecalho";
 import { Rodape } from "../shared/ui/Rodape";
 
-// O que aparece em toda tela. O Outlet é o lugar onde entra a tela do endereço atual.
 export function Layout() {
-  // O provedor fica em volta de tudo: qualquer tela dentro dele pode mostrar um aviso
   return (
     <ProvedorAvisos>
       <a href="#conteudo" className="pular-conteudo">Pular para o conteúdo</a>

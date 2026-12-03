@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { Prioridade, TipoServico } from "./constantes";
 
-// As regras de uma solicitação nova, com as mesmas mensagens da API.
-// Uma regra que olha dois campos fica no objeto todo, e o path diz em que campo o erro aparece.
 export const esquemaNovaSolicitacao = z
   .object({
     tipo: z.enum(TipoServico, "Escolha o tipo de serviço."),

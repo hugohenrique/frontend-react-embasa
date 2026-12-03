@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio — Encontro 21</title>
+<style>
+  body{margin:0;font:17px/1.6 "Segoe UI",system-ui,Arial,sans-serif;color:#1D2733;background:#F1F4F7}
+  main{max-width:780px;margin:0 auto;padding:32px 16px 64px}
+  h1{font-size:1.75rem;line-height:1.2;margin:0 0 8px}
+  h2{font-size:1.2rem;margin:28px 0 8px}
+  .cartao{background:#fff;border-radius:10px;padding:20px 24px;box-shadow:0 1px 3px rgba(16,40,64,.12);margin:0 0 16px}
+  code{font-family:Consolas,"Cascadia Mono",monospace;background:#E8EDF2;padding:1px 5px;border-radius:4px}
+  pre{font:14px/1.5 Consolas,"Cascadia Mono",monospace;background:#1D2733;color:#E8EDF2;padding:14px 16px;border-radius:8px;overflow-x:auto}
+  .dica{color:#5B6878}
+  label.item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #E1E6EC;cursor:pointer}
+  label.item:first-of-type{border-top:0}
+  label.item input{width:22px;height:22px;margin-top:3px;flex:none}
+  label.item b{display:block}
+  label.item span{color:#3F4C59}
+  #placar{font-weight:700;color:#1B6CA8}
+  input:focus-visible{outline:3px solid #1B6CA8;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Desafio do encontro 21</h1>
+  <p class="dica">Opcional. Comece da <code>develop</code> limpa, com o ponto <code>7-e2e</code> e o <code>msw</code> instalado.</p>
+
+  <div class="cartao">
+    <h2>1. Uma branch para a tarefa</h2>
+    <pre>git switch -c feature/testes-painel develop</pre>
+  </div>
+
+  <div class="cartao">
+    <h2>2. Só o supervisor pode cancelar</h2>
+    <p>No <code>DetalheSolicitacao.test.tsx</code>, um teste que renderiza o painel duas vezes:</p>
+    <ul>
+      <li>como atendente (<code>{ nome: "Ana Souza", perfil: "atendente" }</code>, na opção <code>usuario</code> do ajudante): espere o botão “Iniciar atendimento” aparecer, e confira que “Cancelar” <b>não</b> está na tela;</li>
+      <li>como supervisor (Carlos Lima): confira que “Cancelar” está na tela.</li>
+    </ul>
+    <p class="dica">Para conferir que algo não está na tela, use <code>queryByRole</code> com <code>.not.toBeInTheDocument()</code>: o <code>getBy</code> dá erro quando não acha. Para renderizar duas vezes no mesmo teste, o <code>unmount</code> que o ajudante devolve limpa a primeira.</p>
+    <pre>git add .
+git commit -m "test: só o supervisor pode cancelar"</pre>
+  </div>
+
+  <div class="cartao">
+    <h2>3. A API recusa a mudança (422)</h2>
+    <p>Com <code>servidor.use</code>, faça o <code>PATCH /api/solicitacoes/:numero/status</code> responder 422 com o corpo <code>{ "campos": { "observacao": "Informe a observação." } }</code>. Clique em “Iniciar atendimento” e confira que a mensagem aparece na tela.</p>
+    <p class="dica"><code>HttpResponse.json(corpo, { status: 422 })</code>.</p>
+    <pre>git add .
+git commit -m "test: mostra o erro do campo quando a API recusa"</pre>
+  </div>
+
+  <div class="cartao">
+    <h2>4. Verificar e juntar</h2>
+    <pre>npm run verificar
+git switch develop
+git merge --no-ff --no-edit feature/testes-painel
+git branch -d feature/testes-painel</pre>
+    <p class="dica">No fim, 36 testes no Vitest. Lembre: código sem comentários, e todo <code>if</code> com chaves.</p>
+  </div>
+</main>
+</body>
+</html>

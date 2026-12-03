@@ -7,7 +7,6 @@ type TabelaSolicitacoesProps = {
   selecionada: string | null;
 };
 
-// Só apresenta: recebe a lista pronta e desenha. Não filtra, não guarda estado.
 export function TabelaSolicitacoes({ solicitacoes, total, selecionada }: TabelaSolicitacoesProps) {
   if (solicitacoes.length === 0) {
     return (

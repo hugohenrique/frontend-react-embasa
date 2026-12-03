@@ -1,11 +1,3 @@
-/*
-  CENTRAL DE SOLICITAÇÕES — ESTILOS
-  O mesmo CSS que escrevemos na etapa 1 (encontros 2 e 3).
-  No React, ele continua igual: os componentes usam as mesmas classes.
-  Mobile first: tudo fora da media query vale para o celular.
-*/
-
-/* 1. Base */
 * { box-sizing: border-box; }
 
 body {
@@ -17,11 +9,9 @@ body {
   color: #1D2733;
 }
 
-/* 2. Foco sempre visível */
 :focus-visible { outline: 3px solid #1B6CA8; outline-offset: 2px; }
 .topo :focus-visible { outline-color: #5CC8E6; }
 
-/* 3. Pular para o conteúdo */
 .pular-conteudo {
   position: absolute;
   left: 8px;
@@ -35,7 +25,6 @@ body {
 }
 .pular-conteudo:focus { top: 8px; }
 
-/* 4. Cabeçalho e menu */
 .topo {
   display: flex;
   flex-wrap: wrap;
@@ -47,16 +36,13 @@ body {
   color: #fff;
 }
 .marca { margin: 0; font-size: 1.25rem; font-weight: 700; }
-/* Encontro 16: no lugar do menu antigo, quem está usando a Central */
 .sessao { display: flex; align-items: center; gap: 12px; margin: 0; font-weight: 600; }
 .sessao .botao-linha { color: #fff; border-color: rgba(255, 255, 255, .6); }
 
-/* Encontro 16: a tela de entrar, fora do Layout */
 .entrar { max-width: 420px; margin: 80px auto; padding: 32px; display: grid; gap: 12px; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(16, 24, 40, .12); }
 .entrar h1 { margin: 0; }
 .entrar p { margin: 0 0 8px; color: #4A5563; }
 
-/* 5. Conteúdo e cartões */
 .pagina { max-width: 960px; margin: 24px auto; padding: 0 16px; }
 .cartao {
   margin-bottom: 24px;
@@ -68,7 +54,6 @@ body {
 h1 { margin: 0 0 4px; font-size: 1.75rem; line-height: 1.2; }
 h2 { margin: 0 0 12px; font-size: 1.375rem; }
 
-/* 6. Formulário */
 fieldset { min-width: 0; margin: 0 0 20px; padding: 16px; border: 1px solid #DCE3EA; border-radius: 8px; }
 legend { padding: 0 6px; font-weight: 700; }
 
@@ -86,11 +71,9 @@ input, select, textarea {
 }
 textarea { resize: vertical; }
 
-/* O fieldset da prioridade fica dentro de .campos */
 .campos fieldset { margin: 0; }
 .opcoes { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .opcao { display: flex; align-items: center; gap: 8px; }
-/* .opcao input (classe + elemento) vence input (só elemento) */
 .opcao input { width: 20px; height: 20px; margin: 0; padding: 0; }
 .opcao label { display: inline; margin: 0; font-weight: 400; }
 
@@ -108,17 +91,14 @@ button {
 }
 button:hover { background: #155A8C; }
 
-/* 7. Tabela */
 .tabela-rolagem { overflow-x: auto; }
 table { width: 100%; min-width: 560px; border-collapse: collapse; }
 caption { margin-bottom: 8px; color: #5B6878; text-align: left; }
 th, td { padding: 10px 12px; border-bottom: 1px solid #DCE3EA; text-align: left; white-space: nowrap; }
 th { background: #F1F4F7; }
 
-/* 8. Rodapé */
 .rodape { padding: 8px 16px 32px; color: #5B6878; font-size: .875rem; text-align: center; }
 
-/* 9. A partir de 768px */
 @media (min-width: 768px) {
   .topo { padding: 14px 32px; }
   .cartao { padding: 32px; }
@@ -127,7 +107,6 @@ th { background: #F1F4F7; }
   button { width: auto; }
 }
 
-/* ===== Encontro 3: elementos que o JavaScript usa ===== */
 .contador { margin: 4px 0 0; color: #5B6878; font-size: .875rem; text-align: right; }
 .contador-alerta { color: #B3261E; font-weight: 700; }
 
@@ -149,31 +128,23 @@ th { background: #F1F4F7; }
   .filtros { grid-template-columns: 1fr 2fr; }
 }
 
-/* ===== Encontro 6: ações e dicas ===== */
-/* Botões lado a lado; no celular, um embaixo do outro (button tem width: 100%) */
 .acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
 
-/* Botão de ação secundária: mesma cor, sem fundo */
 .botao-secundario { background: #fff; color: #1B6CA8; border: 2px solid #1B6CA8; }
 .botao-secundario:hover { background: #E8F1F8; }
 
-/* Um bloco de contato embaixo do outro, separados por uma linha */
 .contato + .contato { margin-top: 20px; padding-top: 20px; border-top: 1px solid #DCE3EA; }
 .contato p { margin: 0; }
 
 .dicas { margin: 16px 0 0; padding-left: 20px; }
 .dicas li { margin-bottom: 6px; }
 
-/* ===== Encontro 7: lista vazia ===== */
-/* Aparece no lugar da tabela quando nenhuma solicitação combina com os filtros */
 .vazio { margin: 0; padding: 24px 16px; border: 2px dashed #B8C4CF; border-radius: 8px; text-align: center; color: #3F4C59; }
 
-/* Encontro 10: erro ao carregar da API */
 .erro-carregamento { margin: 0; padding: 16px; border: 2px solid #B3261E; border-radius: 8px; background: #FCEEEE; color: #8C1D18; }
 .erro-carregamento p { margin: 0; }
 .erro-carregamento button { margin-top: 12px; }
 
-/* ===== Encontro 11: o status como selo ===== */
 .selo {
   display: inline-block;
   padding: 2px 10px;
@@ -182,21 +153,18 @@ th { background: #F1F4F7; }
   font-weight: 700;
   white-space: nowrap;
 }
-/* Encontro 14: a cor pelo que ela comunica, e não pelo status */
 .selo-informacao { background: #E3EEF9; color: #123B5A; }
 .selo-andamento { background: #FFF1D6; color: #7A4B00; }
 .selo-sucesso { background: #E2F4EA; color: #14532D; }
 .selo-neutro { background: #ECEEF1; color: #4A5563; }
 .selo-perigo { background: #FBE4E2; color: #8C1D18; }
 
-/* ===== Encontro 11: erro de um campo, vindo da API ===== */
 [aria-invalid="true"] { border-color: #B3261E; box-shadow: 0 0 0 1px #B3261E; }
 .erro-campo { margin: 6px 0 0; color: #B3261E; font-size: .875rem; font-weight: 600; }
 .erro-campo::before { content: "⚠ "; }
 form > .erro-carregamento { margin-bottom: 16px; }
 button:disabled { background: #8FA3B5; cursor: not-allowed; }
 
-/* ===== Encontro 11: aviso flutuante ===== */
 .avisos { position: fixed; right: 16px; bottom: 16px; z-index: 20; }
 .aviso {
   display: flex;
@@ -225,7 +193,6 @@ button:disabled { background: #8FA3B5; cursor: not-allowed; }
 @keyframes aviso-entra { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .aviso { animation: none; } }
 
-/* ===== Encontro 11: lista e detalhe lado a lado ===== */
 .pagina { max-width: 1200px; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -240,7 +207,6 @@ button:disabled { background: #8FA3B5; cursor: not-allowed; }
   color: #1B6CA8;
 }
 .botao-linha:hover, .botao-linha[aria-pressed="true"] { background: #1B6CA8; color: #fff; }
-/* Encontro 15: Abrir e Fechar viraram links com cara de botão */
 a.botao-linha { display: inline-flex; align-items: center; border-radius: 6px; text-decoration: none; font-weight: 600; }
 a.botao-linha[aria-current="page"] { background: #1B6CA8; color: #fff; }
 tr.selecionada td { background: #EEF5FB; }
@@ -271,20 +237,17 @@ tr.selecionada td { background: #EEF5FB; }
 @media (min-width: 1100px) {
   .mestre-detalhe.com-detalhe { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
   .mestre-detalhe .detalhe { position: sticky; top: 16px; padding: 24px; }
-  /* Com o painel aberto, a tabela fica mais estreita: células mais justas e texto quebrando */
   .com-detalhe table { min-width: 0; }
   .com-detalhe table { font-size: .875rem; }
   .com-detalhe th, .com-detalhe td { padding: 8px 6px; white-space: normal; }
   .com-detalhe td:first-child { white-space: nowrap; }
 }
 
-/* ===== Encontro 11: ações do detalhe ===== */
 .detalhe-acoes { margin-top: 20px; padding: 16px; border-radius: 8px; background: #F6F8FA; }
 .detalhe-acoes h3 { margin: 0 0 4px; }
 .detalhe-acoes label { display: block; margin: 12px 0 6px; font-weight: 600; }
 .detalhe-acoes .contador { text-align: left; }
 
-/* ===== Encontro 12: paginação ===== */
 .paginacao {
   display: flex;
   justify-content: space-between;
@@ -299,7 +262,6 @@ tr.selecionada td { background: #EEF5FB; }
   color: #8A95A3;
 }
 
-/* ===== Encontro 13: as áreas da Central ===== */
 .areas {
   display: flex;
   gap: 4px;
@@ -308,7 +270,6 @@ tr.selecionada td { background: #EEF5FB; }
   padding: 12px 16px 0;
   border-bottom: 1px solid #DCE3EA;
 }
-/* Encontro 15: as abas viraram links. O NavLink põe a classe active no link do endereço atual. */
 .areas a {
   display: inline-flex;
   align-items: center;
@@ -329,14 +290,11 @@ tr.selecionada td { background: #EEF5FB; }
   margin-bottom: -1px;
 }
 
-/* ===== Encontro 13: ações da ordem ===== */
 .acoes-ordem { margin: 0 0 20px; padding: 16px 20px; border-left: 5px solid #1B6CA8; border-radius: 8px; background: #F6F8FA; }
 .acoes-ordem h3 { margin: 0; font-size: 1.05rem; }
 .acoes-ordem label { display: block; margin: 12px 0 6px; font-weight: 600; }
 .acoes-ordem .contador { text-align: left; }
 
-/* O botão do formulário de ordem, longe dos campos */
 form .campos + button { margin-top: 20px; }
 
-/* Encontro 14: o erro das equipes, longe dos campos */
 .erro-carregamento + form { margin-top: 16px; }

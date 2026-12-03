@@ -3,7 +3,6 @@ import { Prioridade, Status, TipoServico } from "./constantes";
 import { ehUrgente } from "./regras";
 import type { Solicitacao } from "./tipos";
 
-// Uma solicitação urgente. Cada teste troca um campo só.
 const urgente: Solicitacao = {
   numero: "26-08810",
   tipo: TipoServico.VAZAMENTO,

@@ -9,7 +9,6 @@ type TabelaOrdensProps = {
   aoSelecionar: (numero: string) => void;
 };
 
-// Só apresenta: recebe a página pronta e desenha
 export function TabelaOrdens({ ordens, total, selecionada, aoSelecionar }: TabelaOrdensProps) {
   if (ordens.length === 0) {
     return <p className="vazio" role="status">Nenhuma ordem com esse status.</p>;

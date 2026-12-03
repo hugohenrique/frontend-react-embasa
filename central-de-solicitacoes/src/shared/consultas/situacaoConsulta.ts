@@ -1,6 +1,6 @@
 import type { Situacao } from "../ui/Carregamento";
 
-export function sitaucaoConsulta(consulta: { isPending: boolean; isError: boolean }): Situacao {
+export function situacaoConsulta(consulta: { isPending: boolean; isError: boolean }): Situacao {
   if (consulta.isPending) {
     return "carregando";
   }

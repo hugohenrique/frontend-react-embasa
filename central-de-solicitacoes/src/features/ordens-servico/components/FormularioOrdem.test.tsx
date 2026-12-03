@@ -5,7 +5,6 @@ import { hojeISO } from "../../../shared/datas";
 import type { Equipe } from "../tipos";
 import { FormularioOrdem } from "./FormularioOrdem";
 
-// Equipes de exemplo: o teste não chama a API
 const equipes: Equipe[] = [
   { id: "E01", nome: "Equipe 01", base: "Salvador" },
   { id: "E02", nome: "Equipe 02", base: "Salvador" },

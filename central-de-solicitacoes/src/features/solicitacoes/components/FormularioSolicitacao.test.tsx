@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import { FormularioSolicitacao } from "./FormularioSolicitacao";
 
-// Exercício 3: estes testes ficam verdes quando o formulário usar o React Hook Form com o esquema
 describe("FormularioSolicitacao", () => {
   test("vazio: mostra os erros e não envia", async () => {
     const aoRegistrar = vi.fn();

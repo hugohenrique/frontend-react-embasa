@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-// O tom diz o que a cor comunica. O selo não sabe se é de solicitação ou de ordem.
 export type Tom = "informacao" | "andamento" | "sucesso" | "neutro" | "perigo";
 
 type SeloProps = {

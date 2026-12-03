@@ -6,7 +6,6 @@ type SeloStatusProps = {
   status: Status;
 };
 
-// A solicitação escolhe o tom e o texto; quem desenha é o Selo, de shared
 export function SeloStatus({ status }: SeloStatusProps) {
   return <Selo tom={tonsStatus[status]}>{nomesStatus[status]}</Selo>;
 }

@@ -2,7 +2,6 @@ import { useNavigate } from "react-router";
 import { nomesPerfis, useSessao } from "../sessao/SessaoContext";
 
 export function Cabecalho() {
-  // Lê quem está logado direto do Context, sem receber nada por Props
   const { usuario, sair } = useSessao();
   const navigate = useNavigate();
 

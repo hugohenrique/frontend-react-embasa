@@ -19,11 +19,9 @@ const municipios = [
 const LIMITE_RELATO = 500;
 
 type FormularioSolicitacaoProps = {
-  // Envia para a API e devolve os erros que ela apontou; vazio quer dizer "registrou"
   aoRegistrar: (nova: NovaSolicitacao) => Promise<ErrosCampos>;
 };
 
-// O React Hook Form guarda os campos e os erros; o esquema do Zod diz o que é válido
 export function FormularioSolicitacao({ aoRegistrar }: FormularioSolicitacaoProps) {
   const {
     register,
@@ -37,14 +35,11 @@ export function FormularioSolicitacao({ aoRegistrar }: FormularioSolicitacaoProp
     resolver: zodResolver(esquemaNovaSolicitacao),
     defaultValues: { municipio: "", bairro: "", relato: "" },
   });
-  // A caixa "rua toda" não vai para a API: é estado da tela, num useState comum
   const [ehRuaToda, setEhRuaToda] = useState(false);
 
-  // useWatch lê o valor atual de um campo e redesenha quando ele muda
   const tipo = useWatch({ control, name: "tipo" });
   const relato = useWatch({ control, name: "relato" }) ?? "";
 
-  // Só é chamada se o esquema aprovou. O que a API recusar aparece no campo certo.
   async function registrar(nova: NovaSolicitacao) {
     const errosApi = await aoRegistrar(nova);
     if (Object.keys(errosApi).length === 0) {
@@ -52,18 +47,17 @@ export function FormularioSolicitacao({ aoRegistrar }: FormularioSolicitacaoProp
       setEhRuaToda(false);
       return;
     }
-    // "geral" não é campo: vai para o erro do formulário todo, o root.
-    // O foco vai para o primeiro campo que a API recusou.
     Object.entries(errosApi).forEach(([campo, mensagem], posicao) => {
       const nome = campo === "geral" ? "root" : (campo as keyof NovaSolicitacao);
       setError(nome, { message: mensagem }, { shouldFocus: posicao === 0 });
     });
   }
 
-  // Regra de exemplo do curso: falta d'água na rua toda é prioridade alta
   function mudarRuaToda(marcado: boolean) {
     setEhRuaToda(marcado);
-    if (marcado) setValue("prioridade", Prioridade.ALTA, { shouldValidate: true });
+    if (marcado) {
+      setValue("prioridade", Prioridade.ALTA, { shouldValidate: true });
+    }
   }
 
   return (
@@ -75,16 +69,16 @@ export function FormularioSolicitacao({ aoRegistrar }: FormularioSolicitacaoProp
           <select
             id="nova-tipo"
             {...register("tipo", {
-              // Mudou para outro tipo: a caixa "rua toda" deixa de valer
               onChange: (evento) => {
-                if (evento.target.value !== TipoServico.FALTA_AGUA) setEhRuaToda(false);
+                if (evento.target.value !== TipoServico.FALTA_AGUA) {
+                  setEhRuaToda(false);
+                }
               },
             })}
             aria-invalid={errors.tipo ? true : undefined}
             aria-describedby={errors.tipo ? "nova-tipo-erro" : undefined}
           >
             <option value="">Selecione o tipo</option>
-            {/* A lista sai da constante: um tipo novo aparece aqui sem mexer no formulário */}
             {Object.values(TipoServico).map((valor) => (
               <option key={valor} value={valor}>{nomesTipos[valor]}</option>
             ))}

@@ -3,7 +3,6 @@ import { Status } from "./constantes";
 import { acoesStatus, nomesStatus } from "./nomes";
 import { proximosStatus } from "./regras";
 
-// Exercício 1: estes testes ficam verdes quando o Status estiver numa constante
 describe("Status das solicitações", () => {
   test("tem os quatro valores que a API usa, nesta ordem", () => {
     expect(Object.values(Status)).toEqual(["aberta", "em-atendimento", "concluida", "cancelada"]);

@@ -1,8 +1,9 @@
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DicasAtendimento, TentativasContato } from "../atendimento";
 import { useMostrarAviso } from "../../shared/avisos/useMostrarAviso";
+import { situacaoConsulta } from "../../shared/consultas/situacaoConsulta";
 import { Carregamento } from "../../shared/ui/Carregamento";
 import { Cartao } from "../../shared/ui/Cartao";
 import { Paginacao } from "../../shared/ui/Paginacao";
@@ -15,7 +16,6 @@ import type { ErrosCampos } from "./api";
 import { ehUrgente } from "./regras";
 import type { Filtros } from "./regras";
 import type { NovaSolicitacao } from "./tipos";
-import { sitaucaoConsulta } from "../../shared/consultas/situacaoConsulta";
 
 const FILTROS_INICIAIS: Filtros = { prioridade: "todas", busca: "" };
 
@@ -24,35 +24,30 @@ export function PaginaSolicitacoes() {
   const mostrarAviso = useMostrarAviso();
   const [filtros, setFiltros] = useState<Filtros>(FILTROS_INICIAIS);
 
-  // A solicitação aberta vem do endereço: /solicitacoes/26-08815
   const { numero } = useParams();
   const selecionada = numero ?? null;
   const navigate = useNavigate();
 
   const consulta = { ...filtros, pagina };
   const clienteConsultas = useQueryClient();
-
   const solicitacoes = useQuery({
     queryKey: ["solicitacoes", consulta],
     queryFn: () => listarSolicitacoes(consulta),
-    placeholderData: keepPreviousData
+    placeholderData: keepPreviousData,
   });
-
   const lista = solicitacoes.data?.itens ?? [];
   const total = solicitacoes.data?.total ?? 0;
 
-  // A lista já vem filtrada da API: as urgentes são as desta página
   const urgentes = lista.filter(ehUrgente);
   const totalPaginas = Math.ceil(total / POR_PAGINA);
 
-  // Envia para a API e devolve os erros que ela apontou. Vazio quer dizer "registrou".
-  // Quem mostra os erros agora é o formulário.
   async function registrar(nova: NovaSolicitacao): Promise<ErrosCampos> {
     try {
       const resultado = await registrarSolicitacao(nova);
-      if (resultado.tipo === "recusada") return resultado.campos;
+      if (resultado.tipo === "recusada") {
+        return resultado.campos;
+      }
       const registrada = resultado.solicitacao;
-      // A nova é a mais recente: volta para a página 1, busca de novo e abre o painel dela
       setPagina(1);
       clienteConsultas.invalidateQueries({ queryKey: ["solicitacoes"] });
       mostrarAviso(`Solicitação ${registrada.numero} registrada.`);
@@ -64,18 +59,15 @@ export function PaginaSolicitacoes() {
     }
   }
 
-  // Filtro novo, resultado novo: volta para a página 1
   function mudarFiltros(novos: Filtros) {
     setFiltros(novos);
     setPagina(1);
   }
 
-  // Título da aba com o número de urgentes desta página
   useEffect(() => {
     document.title = `(${urgentes.length}) Central de Solicitações`;
   }, [urgentes.length]);
 
-  // Esc limpa os filtros, de qualquer lugar da página
   useEffect(() => {
     function aoTeclar(evento: KeyboardEvent) {
       if (evento.key === "Escape") {
@@ -89,8 +81,11 @@ export function PaginaSolicitacoes() {
 
   return (
     <>
-      <h1>Solicitações de serviço</h1>
-      <p>Pedidos registrados pelo atendimento: vazamentos, falta d'água e religações.</p>
+      <h1>Solicitações dos clientes</h1>
+      <p>
+        Pedidos registrados pelo atendimento: vazamentos, falta d'água e religações.
+        Clique em Abrir para ver o histórico.
+      </p>
 
       <Cartao titulo="Dicas para registrar uma solicitação">
         <DicasAtendimento />
@@ -103,7 +98,7 @@ export function PaginaSolicitacoes() {
       <div className={selecionada ? "mestre-detalhe com-detalhe" : "mestre-detalhe"}>
         <Cartao titulo="Solicitações recentes">
           <Carregamento
-            situacao={sitaucaoConsulta(solicitacoes)}
+            situacao={situacaoConsulta(solicitacoes)}
             carregando="Carregando as solicitações…"
             erro="Não foi possível carregar as solicitações."
             aoTentarNovamente={() => solicitacoes.refetch()}
@@ -118,18 +113,17 @@ export function PaginaSolicitacoes() {
           </Carregamento>
         </Cartao>
 
-        {/* key: outro número, outro painel, com o estado zerado */}
         {selecionada && (
-          <DetalheSolicitacao
-            key={selecionada}
-            numero={selecionada}
-          />
+          <DetalheSolicitacao key={selecionada} numero={selecionada} />
         )}
       </div>
 
       {solicitacoes.isSuccess && (
         <Cartao titulo="Retorno ao cliente">
-          <p>Antes de enviar a equipe, o atendimento liga para confirmar o endereço. Aparecem aqui as urgentes da tabela: prioridade alta e ainda não resolvidas.</p>
+          <p>
+            Antes de enviar a equipe, o atendimento liga para o cliente confirmar o endereço.
+            Aparecem aqui as urgentes da tabela: prioridade alta e ainda não resolvidas.
+          </p>
           {urgentes.length === 0 ? (
             <p className="vazio" role="status">Nenhuma solicitação urgente com os filtros atuais.</p>
           ) : (

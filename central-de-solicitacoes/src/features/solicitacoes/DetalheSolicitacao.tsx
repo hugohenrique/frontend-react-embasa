@@ -1,5 +1,8 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
+import { useMostrarAviso } from "../../shared/avisos/useMostrarAviso";
+import { situacaoConsulta } from "../../shared/consultas/situacaoConsulta";
 import { useSessao } from "../../shared/sessao/SessaoContext";
 import { formatarData } from "../../shared/datas";
 import { Carregamento } from "../../shared/ui/Carregamento";
@@ -9,32 +12,21 @@ import { SeloStatus } from "./components/SeloStatus";
 import { acoesStatus, nomesPrioridades, nomesStatus, nomesTipos } from "./nomes";
 import { proximosStatus } from "./regras";
 import { Status } from "./constantes";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { clienteConsultas } from "../../app/clienteConsultas";
-import { sitaucaoConsulta } from "../../shared/consultas/situacaoConsulta";
-import { useMostrarAviso } from "../../shared/avisos/useMostrarAviso";
 
 type DetalheSolicitacaoProps = {
   numero: string;
 };
 
-// O painel de uma solicitação. Como a página, ele guarda estado e busca na API;
-// por isso fica na raiz da feature, e não em components.
 export function DetalheSolicitacao({ numero }: DetalheSolicitacaoProps) {
   const [erroAcao, setErroAcao] = useState("");
   const [observacao, setObservacao] = useState("");
-  // A mesma sessão do cabeçalho, lida aqui também: nenhuma Prop passou por isso
   const { usuario } = useSessao();
   const mostrarAviso = useMostrarAviso();
+  const clienteConsultas = useQueryClient();
 
-  const painel = useQuery({
-    queryKey: ["solicitacao", numero],
-    queryFn: () => buscarSolicitacao(numero)
-  });
-
+  const painel = useQuery({ queryKey: ["solicitacao", numero], queryFn: () => buscarSolicitacao(numero) });
   const detalhe = painel.data;
 
-  // Só o supervisor cancela. Esconder o botão ajuda quem usa; quem garante a regra é a API.
   const acoesPermitidas = detalhe
     ? proximosStatus(detalhe.status).filter(
         (proximo) => proximo !== Status.CANCELADA || usuario?.perfil === "supervisor",
@@ -50,21 +42,19 @@ export function DetalheSolicitacao({ numero }: DetalheSolicitacaoProps) {
       }
       if (resultado.tipo === "alterada") {
         setObservacao("");
-        mostrarAviso(`Solicitação ${resultado.solicitacao.numero}: ${nomesStatus[resultado.solicitacao.status].toLowerCase()}.`);
-        return;
+        mostrarAviso(`Solicitação ${numero}: ${nomesStatus[resultado.solicitacao.status].toLowerCase()}.`);
       } else {
         setErroAcao(resultado.mensagem);
       }
-
       clienteConsultas.invalidateQueries({ queryKey: ["solicitacao", numero] });
-      clienteConsultas.invalidateQueries({ queryKey: ["solicitacoes"] })
+      clienteConsultas.invalidateQueries({ queryKey: ["solicitacoes"] });
     },
     onError: () => {
-      setErroAcao("Não foi possivel salvar");
-    }
+      setErroAcao("Não foi possível salvar agora. Tente de novo em instantes.");
+    },
   });
 
-  async function mudarPara(status: Status) {
+  function mudarPara(status: Status) {
     setErroAcao("");
     mudanca.mutate(status);
   }
@@ -73,17 +63,15 @@ export function DetalheSolicitacao({ numero }: DetalheSolicitacaoProps) {
     <section className="cartao detalhe" aria-labelledby="detalhe-titulo">
       <div className="detalhe-topo">
         <h2 id="detalhe-titulo">Solicitação {numero}</h2>
-        {/* Fechar volta para o endereço da lista, sem número */}
         <Link to="/solicitacoes" className="botao-linha">Fechar</Link>
       </div>
 
       <Carregamento
-        situacao={sitaucaoConsulta(painel)}
+        situacao={situacaoConsulta(painel)}
         carregando="Carregando…"
         erro="Não foi possível abrir a solicitação."
         aoTentarNovamente={() => painel.refetch()}
       >
-        {/* O conteúdo é calculado antes de o Carregamento decidir: o detalhe ainda pode ser null */}
         {detalhe && (
           <>
             <SeloStatus status={detalhe.status} />

@@ -13,7 +13,6 @@ type AcoesOrdemProps = {
   aoFechar: () => void;
 };
 
-// As ações de uma ordem: um botão por status possível, e a observação quando a regra pede
 export function AcoesOrdem({ ordem, estaSalvando, erro, aoMudar, aoFechar }: AcoesOrdemProps) {
   const [observacao, setObservacao] = useState("");
   const proximos = proximosStatusOrdem(ordem.status);
@@ -31,7 +30,6 @@ export function AcoesOrdem({ ordem, estaSalvando, erro, aoMudar, aoFechar }: Aco
       {proximos.length === 0 ? (
         <>
           <p>Ordem concluída. {ordem.observacao}</p>
-          {/* Um link para a outra área: só um endereço, sem importar nada da feature de solicitações */}
           <p><Link to={`/solicitacoes/${ordem.solicitacao}`}>Ver a solicitação {ordem.solicitacao}</Link></p>
         </>
       ) : (

@@ -4,9 +4,10 @@ type PaginacaoProps = {
   aoMudar: (pagina: number) => void;
 };
 
-// Anterior, "Página 3 de 250" e Próxima. Não sabe o que está sendo paginado.
 export function Paginacao({ pagina, totalPaginas, aoMudar }: PaginacaoProps) {
-  if (totalPaginas <= 1) return null;
+  if (totalPaginas <= 1) {
+    return null;
+  }
 
   return (
     <nav className="paginacao" aria-label="Páginas da lista">

@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 
-// Qualquer endereço que nenhuma rota conhece cai aqui (path="*")
 export function PaginaNaoEncontrada() {
   return (
     <>

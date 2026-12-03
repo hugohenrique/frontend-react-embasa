@@ -7,11 +7,9 @@ import type { Equipe, NovaOrdem } from "../tipos";
 
 type FormularioOrdemProps = {
   equipes: Equipe[];
-  // Envia para a API e devolve os erros que ela apontou; vazio quer dizer "criou"
   aoCriar: (nova: NovaOrdem) => Promise<ErrosCampos>;
 };
 
-// O React Hook Form guarda os campos e os erros; o esquema do Zod diz o que é válido
 export function FormularioOrdem({ equipes, aoCriar }: FormularioOrdemProps) {
   const {
     register,
@@ -24,15 +22,12 @@ export function FormularioOrdem({ equipes, aoCriar }: FormularioOrdemProps) {
     defaultValues: { solicitacao: "", equipe: "", previsao: hojeISO() },
   });
 
-  // Só é chamada se o esquema aprovou. O que a API recusar aparece no campo certo.
   async function criar(nova: NovaOrdem) {
     const errosApi = await aoCriar(nova);
     if (Object.keys(errosApi).length === 0) {
       reset();
       return;
     }
-    // "geral" não é campo: vai para o erro do formulário todo, o root.
-    // O foco vai para o primeiro campo que a API recusou.
     Object.entries(errosApi).forEach(([campo, mensagem], posicao) => {
       const nome = campo === "geral" ? "root" : (campo as keyof NovaOrdem);
       setError(nome, { message: mensagem }, { shouldFocus: posicao === 0 });
