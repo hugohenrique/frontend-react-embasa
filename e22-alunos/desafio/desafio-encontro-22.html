@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio — Encontro 22</title>
+<style>
+  body{margin:0;font:17px/1.6 "Segoe UI",system-ui,Arial,sans-serif;color:#1D2733;background:#F1F4F7}
+  main{max-width:780px;margin:0 auto;padding:32px 16px 64px}
+  h1{font-size:1.75rem;line-height:1.2;margin:0 0 8px}
+  h2{font-size:1.2rem;margin:28px 0 8px}
+  .cartao{background:#fff;border-radius:10px;padding:20px 24px;box-shadow:0 1px 3px rgba(16,40,64,.12);margin:0 0 16px}
+  code{font-family:Consolas,"Cascadia Mono",monospace;background:#E8EDF2;padding:1px 5px;border-radius:4px}
+  pre{font:14px/1.5 Consolas,"Cascadia Mono",monospace;background:#1D2733;color:#E8EDF2;padding:14px 16px;border-radius:8px;overflow-x:auto}
+  .dica{color:#5B6878}
+  label.item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #E1E6EC;cursor:pointer}
+  label.item:first-of-type{border-top:0}
+  label.item input{width:22px;height:22px;margin-top:3px;flex:none}
+  label.item b{display:block}
+  label.item span{color:#3F4C59}
+  #placar{font-weight:700;color:#1B6CA8}
+  input:focus-visible{outline:3px solid #1B6CA8;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Desafio do encontro 22</h1>
+  <p class="dica">Opcional. Comece da <code>develop</code> limpa, com o ponto <code>6-zod-lista</code>.</p>
+
+  <div class="cartao">
+    <h2>1. Uma branch para a tarefa</h2>
+    <pre>git switch -c feature/validar-respostas develop</pre>
+  </div>
+
+  <div class="cartao">
+    <h2>2. O resumo conferido</h2>
+    <p>No <code>solicitacoes/esquemas.ts</code>, um <code>esquemaResumo</code>: um objeto com um número para cada status. No <code>buscarResumo</code> do <code>api.ts</code>, troque o <code>as</code> pelo <code>parse</code>.</p>
+    <p class="dica">O Zod tem um esquema para objeto cujas chaves vêm de uma lista: <code>z.record(chaves, valores)</code>. As chaves são os status (<code>z.enum(Status)</code>); os valores, números.</p>
+    <pre>git add .
+git commit -m "feat: confere o resumo com o Zod"</pre>
+  </div>
+
+  <div class="cartao">
+    <h2>3. As equipes e a lista de ordens conferidas</h2>
+    <p>No <code>ordens-servico/esquemas.ts</code>, três esquemas: <code>esquemaEquipes</code> (uma lista de <code>{ id, nome, base }</code>), <code>esquemaOrdem</code> (os campos do tipo <code>OrdemServico</code>, em <code>tipos.ts</code>) e <code>esquemaOrdensPaginadas</code> (como o da lista de solicitações). No <code>ordens-servico/api.ts</code>, o <code>parse</code> no <code>listarEquipes</code> e no <code>listarOrdens</code>.</p>
+    <p class="dica">O <code>status</code> da ordem é um <code>z.enum</code> com os quatro textos do tipo <code>StatusOrdem</code>. Para o <code>tipo</code> e a <code>prioridade</code>, você vai precisar das constantes <code>TipoServico</code> e <code>Prioridade</code> da feature de solicitações: hoje o <code>solicitacoes/index.ts</code> exporta só os tipos. Exporte as constantes de lá, para importar de <code>"../solicitacoes"</code>.</p>
+    <pre>npm run verificar
+git add .
+git commit -m "feat: confere as ordens e as equipes com o Zod"</pre>
+  </div>
+
+  <div class="cartao">
+    <h2>4. Para conferir</h2>
+    <p>Marque o que você conseguiu:</p>
+    <label class="item"><input type="checkbox"><span><b>O resumo, a lista de ordens e o formulário de nova ordem aparecem na Central</b>Com a API do curso rodando.</span></label>
+    <label class="item"><input type="checkbox"><span><b>A busca do VS Code por <code>as OrdensPaginadas</code>, <code>as Equipe[]</code> e <code>as ResumoStatus</code> não acha nada</b>Todas as leituras passam pelo <code>parse</code>.</span></label>
+    <label class="item"><input type="checkbox"><span><b>O <code>npm run verificar</code> passa</b>Lint, 35 testes e o build.</span></label>
+    <p id="placar">0 de 3</p>
+  </div>
+</main>
+</main>
+<script>
+  const caixas = document.querySelectorAll("label.item input");
+  const placar = document.getElementById("placar");
+  function atualizarPlacar() {
+    const marcadas = [...caixas].filter((caixa) => caixa.checked).length;
+    placar.textContent = `${marcadas} de ${caixas.length}`;
+  }
+  caixas.forEach((caixa) => {
+    caixa.addEventListener("change", atualizarPlacar);
+  });
+</script>
+</body>
+</html>

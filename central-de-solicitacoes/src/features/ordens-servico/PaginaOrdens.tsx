@@ -108,11 +108,9 @@ export function PaginaOrdens() {
 
   return (
     <>
-      <h1>Ordens de serviço</h1>
+      <h1>Ordens de serviço das equipes</h1>
       <Cartao titulo="Nova ordem de serviço">
-        <p>
-          Escolha uma solicitação em atendimento, a equipe e a data. A API confere tudo antes de criar a ordem.
-        </p>
+        <p>Escolha uma solicitação em atendimento, a equipe e a data. A API confere tudo antes de criar a ordem.</p>
         {equipes.isError && (
           <MensagemErro texto="Não foi possível carregar as equipes." aoTentarNovamente={() => equipes.refetch()} />
         )}

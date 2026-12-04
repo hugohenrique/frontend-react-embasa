@@ -81,11 +81,8 @@ export function PaginaSolicitacoes() {
 
   return (
     <>
-      <h1>Solicitações dos clientes</h1>
-      <p>
-        Pedidos registrados pelo atendimento: vazamentos, falta d'água e religações.
-        Clique em Abrir para ver o histórico.
-      </p>
+      <h1>Solicitações de serviço</h1>
+      <p>Pedidos registrados pelo atendimento: vazamentos, falta d'água e religações. Clique em Abrir para ver o histórico.</p>
 
       <Cartao titulo="Dicas para registrar uma solicitação">
         <DicasAtendimento />
@@ -120,10 +117,7 @@ export function PaginaSolicitacoes() {
 
       {solicitacoes.isSuccess && (
         <Cartao titulo="Retorno ao cliente">
-          <p>
-            Antes de enviar a equipe, o atendimento liga para o cliente confirmar o endereço.
-            Aparecem aqui as urgentes da tabela: prioridade alta e ainda não resolvidas.
-          </p>
+          <p>Antes de enviar a equipe, o atendimento liga para o cliente e confirma o endereço. Aparecem aqui as urgentes da tabela: prioridade alta e ainda não resolvidas.</p>
           {urgentes.length === 0 ? (
             <p className="vazio" role="status">Nenhuma solicitação urgente com os filtros atuais.</p>
           ) : (

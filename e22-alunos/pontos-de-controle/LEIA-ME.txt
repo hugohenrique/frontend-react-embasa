@@ -1,0 +1,30 @@
+PONTOS DE CONTROLE DO ENCONTRO 22
+
+Cada pasta guarda a src e o vite.config.ts como ficam num momento da aula.
+O 0-inicio também tem o playwright.config.ts e a pasta e2e. A partir do
+3-env, há o arquivo .env: ele vai na raiz do projeto, ao lado do
+package.json, e não dentro da src.
+
+  0-inicio          ponto de partida: o fim do encontro 21 (34 testes)
+  1-resumo          o resumo por status, com useQuery (slide 5)
+  2-filtro-equipe   o filtro por equipe nas ordens, exercício (slide 8)
+  3-env             o .env, o env.d.ts e as solicitações lendo a variável (slide 12)
+  4-env-ordens      as ordens lendo a variável, exercício (slide 15)
+  5-zod-detalhe     o Zod conferindo a resposta do painel, com teste (slide 17)
+  6-zod-lista       o Zod conferindo a lista, exercício (slide 19)
+
+Nenhum pacote novo hoje: o Zod já está no projeto.
+
+No package.json, dentro de "scripts", acrescente (slide 2):
+  "verificar": "npm run lint && vitest run && npm run build"
+
+O .env é lido quando o npm run dev liga. Ao criar ou mudar o arquivo,
+o Vite reinicia sozinho (aparece "restarting server" no terminal);
+se não reiniciar, pare o npm run dev e rode de novo.
+
+COMO USAR
+Na develop, com o git status limpo: apague a sua src, cole a do ponto,
+copie o vite.config.ts (e o .env, a partir do 3-env) para a raiz, e faça
+um commit.
+
+A API é a mesma do encontro 13.
