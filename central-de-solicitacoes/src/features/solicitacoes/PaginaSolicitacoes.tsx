@@ -9,6 +9,7 @@ import { Cartao } from "../../shared/ui/Cartao";
 import { Paginacao } from "../../shared/ui/Paginacao";
 import { FiltrosSolicitacoes } from "./components/FiltrosSolicitacoes";
 import { FormularioSolicitacao } from "./components/FormularioSolicitacao";
+import { ResumoStatus } from "./components/ResumoStatus";
 import { TabelaSolicitacoes } from "./components/TabelaSolicitacoes";
 import { listarSolicitacoes, POR_PAGINA, registrarSolicitacao } from "./api";
 import { DetalheSolicitacao } from "./DetalheSolicitacao";
@@ -83,6 +84,10 @@ export function PaginaSolicitacoes() {
     <>
       <h1>Solicitações de serviço</h1>
       <p>Pedidos registrados pelo atendimento: vazamentos, falta d'água e religações. Clique em Abrir para ver o histórico.</p>
+
+      <Cartao titulo="Resumo por status">
+        <ResumoStatus />
+      </Cartao>
 
       <Cartao titulo="Dicas para registrar uma solicitação">
         <DicasAtendimento />

@@ -1,12 +1,12 @@
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, test, vi } from "vitest";
+import { criarSolicitacao } from "../../testes/fabricas";
 import { renderizarComProvedores } from "../../testes/renderizarComProvedores";
 import { servidor } from "../../testes/servidor";
-import { DetalheSolicitacao } from "./DetalheSolicitacao";
 import { Status } from "./constantes";
-import { criarSolicitacao } from "../../testes/fabricas";
-import userEvent from "@testing-library/user-event";
+import { DetalheSolicitacao } from "./DetalheSolicitacao";
 
 describe("DetalheSolicitacao", () => {
   test("mostra a solicitação que a API devolveu", async () => {
@@ -29,9 +29,8 @@ describe("DetalheSolicitacao", () => {
     expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
   });
 
-  test("muda o status, avisa e a tela mostra o status novo", async () => {
+  test("muda o status, avisa, e a tela mostra o status novo", async () => {
     let status: Status = Status.ABERTA;
-
     servidor.use(
       http.get("/api/solicitacoes/:numero", () => {
         return HttpResponse.json(criarSolicitacao({ status }));
@@ -39,20 +38,28 @@ describe("DetalheSolicitacao", () => {
       http.patch("/api/solicitacoes/:numero/status", () => {
         status = Status.EM_ATENDIMENTO;
         return HttpResponse.json(criarSolicitacao({ status }));
-      })
+      }),
     );
-
     const mostrarAviso = vi.fn();
     const usuario = userEvent.setup();
 
-    renderizarComProvedores(
-      <DetalheSolicitacao numero="26-00042" />,
-      { mostrarAviso }
-    );
-
+    renderizarComProvedores(<DetalheSolicitacao numero="26-00042" />, { mostrarAviso });
     await usuario.click(await screen.findByRole("button", { name: "Iniciar atendimento" }));
 
     expect(await screen.findByText("Em atendimento")).toBeInTheDocument();
     expect(mostrarAviso).toHaveBeenCalledWith("Solicitação 26-00042: em atendimento.");
+  });
+
+  test("mostra o erro quando a resposta vem em outro formato", async () => {
+    const numero = "26-00042";
+    servidor.use(
+      http.get("/api/solicitacoes/:numero", () => {
+        return HttpResponse.json({ numero });
+      })
+    );
+
+    renderizarComProvedores(<DetalheSolicitacao numero={numero} />);
+
+    expect(await screen.findByText("Não foi possível abrir a solicitação.")).toBeInTheDocument();
   });
 });

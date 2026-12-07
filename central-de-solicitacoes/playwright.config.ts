@@ -5,18 +5,18 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:5173",
     channel: "chrome",
-    trace: "retain-on-failure"
+    trace: "retain-on-failure",
   },
   webServer: [
     {
       command: "npm run api",
       url: "http://localhost:3333/api/resumo",
-      reuseExistingServer: true
+      reuseExistingServer: true,
     },
     {
       command: "npm run dev",
       url: "http://localhost:5173",
-      reuseExistingServer: true
-    }
-  ]
+      reuseExistingServer: true,
+    },
+  ],
 });

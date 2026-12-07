@@ -1,0 +1,1 @@
+export { PaginaPainel } from "./PaginaPainel";

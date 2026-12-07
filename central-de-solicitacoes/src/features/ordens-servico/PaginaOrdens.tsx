@@ -19,6 +19,7 @@ import type { NovaOrdem, StatusOrdem } from "./tipos";
 export function PaginaOrdens() {
   const [parametros, setParametros] = useSearchParams();
   const status = lerFiltroStatus(parametros.get("status"));
+  const equipe = parametros.get("equipe") ?? "";
   const numeroPagina = Number(parametros.get("pagina"));
   const pagina = Number.isInteger(numeroPagina) && numeroPagina >= 1 ? numeroPagina : 1;
   const mostrarAviso = useMostrarAviso();
@@ -26,7 +27,7 @@ export function PaginaOrdens() {
   const [erroAcao, setErroAcao] = useState("");
   const clienteConsultas = useQueryClient();
 
-  const consulta = { status, pagina };
+  const consulta = { status, equipe, pagina };
   const ordens = useQuery({
     queryKey: ["ordens", consulta],
     queryFn: () => listarOrdens(consulta),
@@ -93,9 +94,23 @@ export function PaginaOrdens() {
   }
 
   function mudarStatus(novo: FiltroStatusOrdem) {
-    const novos = new URLSearchParams();
-    if (novo !== "todos") {
+    const novos = new URLSearchParams(parametros);
+    novos.delete("pagina");
+    if (novo === "todos") {
+      novos.delete("status");
+    } else {
       novos.set("status", novo);
+    }
+    setParametros(novos);
+  }
+
+  function mudarEquipe(nova: string) {
+    const novos = new URLSearchParams(parametros);
+    novos.delete("pagina");
+    if (nova === "") {
+      novos.delete("equipe");
+    } else {
+      novos.set("equipe", nova);
     }
     setParametros(novos);
   }
@@ -137,6 +152,21 @@ export function PaginaOrdens() {
                 <option value="em-execucao">Em execução</option>
                 <option value="impedida">Impedida</option>
                 <option value="concluida">Concluída</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="filtro-equipe-ordem">Filtrar por equipe</label>
+              <select
+                id="filtro-equipe-ordem"
+                value={equipe}
+                onChange={(evento) => mudarEquipe(evento.target.value)}
+              >
+                <option value="">Todas</option>
+                {equipes.data?.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.nome} · {item.base}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

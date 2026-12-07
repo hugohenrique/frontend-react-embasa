@@ -1,12 +1,13 @@
 import type { Equipe, NovaOrdem, OrdemServico, StatusOrdem } from "./tipos";
 
-const ENDERECO = "/api/ordens";
+const ENDERECO = `${import.meta.env.VITE_API_URL}/ordens`;
 export const POR_PAGINA = 20;
 
 export type FiltroStatusOrdem = StatusOrdem | "todos";
 
 export type ConsultaOrdens = {
   status: FiltroStatusOrdem;
+  equipe: string;
   pagina: number;
 };
 
@@ -36,6 +37,9 @@ export async function listarOrdens(consulta: ConsultaOrdens): Promise<OrdensPagi
   if (consulta.status !== "todos") {
     parametros.set("status", consulta.status);
   }
+  if (consulta.equipe !== "") {
+    parametros.set("equipe", consulta.equipe);
+  }
 
   const resposta = await fetch(`${ENDERECO}?${parametros}`);
   if (!resposta.ok) {
@@ -45,7 +49,7 @@ export async function listarOrdens(consulta: ConsultaOrdens): Promise<OrdensPagi
 }
 
 export async function listarEquipes(): Promise<Equipe[]> {
-  const resposta = await fetch("/api/equipes");
+  const resposta = await fetch(`${import.meta.env.VITE_API_URL}/equipes`);
   if (!resposta.ok) {
     throw new Error(`A API respondeu ${resposta.status} ao listar as equipes.`);
   }

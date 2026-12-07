@@ -1,3 +1,4 @@
+import { esquemaSolicitacaoDetalhada, esquemaSolicitacoesPaginadas } from "./esquemas";
 import type { Filtros } from "./regras";
 import type { NovaSolicitacao, Solicitacao, SolicitacaoDetalhada, Status } from "./tipos";
 
@@ -42,7 +43,8 @@ export async function listarSolicitacoes(consulta: Consulta): Promise<Solicitaco
   if (!resposta.ok) {
     throw new Error(`A API respondeu ${resposta.status} ao listar as solicitações.`);
   }
-  return (await resposta.json()) as SolicitacoesPaginadas;
+
+  return esquemaSolicitacoesPaginadas.parse(await resposta.json());
 }
 
 export async function registrarSolicitacao(nova: NovaSolicitacao): Promise<ResultadoRegistro> {
@@ -67,7 +69,7 @@ export async function buscarSolicitacao(numero: string): Promise<SolicitacaoDeta
   if (!resposta.ok) {
     throw new Error(`A API respondeu ${resposta.status} ao buscar a solicitação ${numero}.`);
   }
-  return (await resposta.json()) as SolicitacaoDetalhada;
+  return esquemaSolicitacaoDetalhada.parse(await resposta.json());
 }
 
 export async function mudarStatus(
@@ -93,4 +95,14 @@ export async function mudarStatus(
   }
   const solicitacao = (await resposta.json()) as SolicitacaoDetalhada;
   return { tipo: "alterada", solicitacao };
+}
+
+export type ResumoStatus = Record<Status, number>;
+
+export async function buscarResumo(): Promise<ResumoStatus> {
+  const resposta = await fetch("/api/resumo");
+  if (!resposta.ok) {
+    throw new Error(`A API respondeu ${resposta.status} ao buscar o resumo.`);
+  }
+  return (await resposta.json()) as ResumoStatus;
 }

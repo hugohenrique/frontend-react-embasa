@@ -1,0 +1,21 @@
+PONTOS DE CONTROLE DO ENCONTRO 23
+
+Cada pasta guarda a src, o vite.config.ts e o .env como ficam num momento
+da aula. O 0-inicio também tem o playwright.config.ts e a pasta e2e.
+
+  0-inicio           ponto de partida: o fim do encontro 22 (35 testes)
+  1-painel           o painel com gráfico (slide 5)
+  2-lazy-painel      o painel carregado sob demanda, com lazy e Suspense (slide 7)
+  3-lazy-ordens      as ordens sob demanda, exercício (slide 9)
+  4-busca-atrasada   o hook useValorAtrasado na busca por bairro (slide 13)
+  5-teste-busca      o teste do hook, exercício (slide 15, 36 testes)
+
+UM PACOTE NOVO: a partir do 1-painel, o projeto usa o Recharts.
+Na pasta do projeto, antes da aula:
+  npm i recharts
+
+COMO USAR
+Na develop, com o git status limpo: apague a sua src, cole a do ponto,
+copie o vite.config.ts e o .env para a raiz, e faça um commit.
+
+A API é a mesma do encontro 13.

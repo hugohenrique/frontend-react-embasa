@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio — Encontro 23</title>
+<style>
+  body{margin:0;font:17px/1.6 "Segoe UI",system-ui,Arial,sans-serif;color:#1D2733;background:#F1F4F7}
+  main{max-width:780px;margin:0 auto;padding:32px 16px 64px}
+  h1{font-size:1.75rem;line-height:1.2;margin:0 0 8px}
+  h2{font-size:1.2rem;margin:28px 0 8px}
+  .cartao{background:#fff;border-radius:10px;padding:20px 24px;box-shadow:0 1px 3px rgba(16,40,64,.12);margin:0 0 16px}
+  code{font-family:Consolas,"Cascadia Mono",monospace;background:#E8EDF2;padding:1px 5px;border-radius:4px}
+  pre{font:14px/1.5 Consolas,"Cascadia Mono",monospace;background:#1D2733;color:#E8EDF2;padding:14px 16px;border-radius:8px;overflow-x:auto}
+  .dica{color:#5B6878}
+  label.item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #E1E6EC;cursor:pointer}
+  label.item:first-of-type{border-top:0}
+  label.item input{width:22px;height:22px;margin-top:3px;flex:none}
+  label.item b{display:block}
+  label.item span{color:#3F4C59}
+  #placar{font-weight:700;color:#1B6CA8}
+  input:focus-visible{outline:3px solid #1B6CA8;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Desafio do encontro 23</h1>
+  <p class="dica">Opcional, sem correção em aula. Comece da <code>develop</code> limpa, com o ponto <code>5-teste-busca</code>. A resposta vem com o material de quarta.</p>
+
+  <div class="cartao">
+    <h2>1. Uma branch para a tarefa</h2>
+    <pre>git switch -c feature/painel-supervisor develop</pre>
+  </div>
+
+  <div class="cartao">
+    <h2>2. O link do Painel só para o supervisor</h2>
+    <p>No <code>app/Layout.tsx</code>, leia o usuário com o <code>useSessao()</code> e mostre o <code>NavLink</code> do Painel só quando o perfil for <code>"supervisor"</code>.</p>
+    <p class="dica">Uma constante com nome de pergunta deixa o JSX legível: <code>const ehSupervisor = usuario?.perfil === "supervisor";</code></p>
+  </div>
+
+  <div class="cartao">
+    <h2>3. A rota protegida por perfil</h2>
+    <p>Esconder o link não basta: quem digitar <code>/painel</code> no endereço ainda entra. Crie um <code>app/RotaSupervisor.tsx</code>, no molde do <code>RotaProtegida.tsx</code>: se o perfil não for supervisor, <code>Navigate</code> para <code>/solicitacoes</code>; se for, <code>Outlet</code>. No <code>App.tsx</code>, ponha a rota do painel dentro de uma <code>Route</code> com esse elemento.</p>
+    <pre>npm run verificar
+git add .
+git commit -m "feat: painel só para o supervisor"</pre>
+  </div>
+
+  <div class="cartao">
+    <h2>4. Para conferir</h2>
+    <p>Marque o que você conseguiu:</p>
+    <label class="item"><input type="checkbox"><span><b>Entrando como Ana Souza, não aparece o link Painel</b>E digitar <code>/painel</code> no endereço leva para as Solicitações.</span></label>
+    <label class="item"><input type="checkbox"><span><b>Entrando como Carlos Lima, o Painel aparece e abre</b>Com o gráfico.</span></label>
+    <label class="item"><input type="checkbox"><span><b>O <code>npm run verificar</code> passa</b>Lint, 36 testes e o build.</span></label>
+    <p id="placar">0 de 3</p>
+  </div>
+</main>
+</main>
+</main>
+<script>
+  const caixas = document.querySelectorAll("label.item input");
+  const placar = document.getElementById("placar");
+  function atualizarPlacar() {
+    const marcadas = [...caixas].filter((caixa) => caixa.checked).length;
+    placar.textContent = `${marcadas} de ${caixas.length}`;
+  }
+  caixas.forEach((caixa) => {
+    caixa.addEventListener("change", atualizarPlacar);
+  });
+</script>
+</body>
+</html>

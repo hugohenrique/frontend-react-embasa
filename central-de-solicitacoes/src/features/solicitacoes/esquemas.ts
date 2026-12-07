@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Prioridade, TipoServico } from "./constantes";
+import { Prioridade, Status, TipoServico } from "./constantes";
 
 export const esquemaNovaSolicitacao = z
   .object({
@@ -13,3 +13,33 @@ export const esquemaNovaSolicitacao = z
     error: "Prioridade alta exige um relato com pelo menos 10 caracteres.",
     path: ["relato"],
   });
+
+// eventSchema (event-schema.ts)
+const esquemaEvento = z.object({
+  de: z.enum(Status).nullable(),
+  para: z.enum(Status),
+  observacao: z.string(),
+  em: z.string()
+});
+
+export const esquemaSolicitacao = z.object({
+  numero: z.string(),
+  tipo: z.enum(TipoServico),
+  municipio: z.string(),
+  bairro: z.string(),
+  prioridade: z.enum(Prioridade),
+  abertura: z.string(),
+  status: z.enum(Status),
+  relato: z.string().optional(),
+});
+
+export const esquemaSolicitacaoDetalhada = esquemaSolicitacao.extend({
+  historico: z.array(esquemaEvento)
+});
+
+export const esquemaSolicitacoesPaginadas = z.object({
+  itens: z.array(esquemaSolicitacao),
+  total: z.number(),
+  pagina: z.number(),
+  porPagina: z.number(),
+});
