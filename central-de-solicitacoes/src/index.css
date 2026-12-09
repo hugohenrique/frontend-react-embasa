@@ -139,6 +139,8 @@ th { background: #F1F4F7; }
 .dicas { margin: 16px 0 0; padding-left: 20px; }
 .dicas li { margin-bottom: 6px; }
 
+.grafico { margin: 0; }
+.grafico figcaption { margin-top: 16px; }
 .resumo { display: flex; flex-wrap: wrap; gap: 24px; margin: 0; padding: 0; list-style: none; }
 .resumo li { display: flex; align-items: center; gap: 8px; }
 .resumo b { font-size: 1.4rem; }

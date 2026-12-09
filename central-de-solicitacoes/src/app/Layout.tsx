@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router";
 import { ProvedorAvisos } from "../shared/avisos/ProvedorAvisos";
 import { Cabecalho } from "../shared/ui/Cabecalho";
@@ -11,9 +12,12 @@ export function Layout() {
       <nav className="areas" aria-label="Áreas da Central">
         <NavLink to="/solicitacoes">Solicitações</NavLink>
         <NavLink to="/ordens">Ordens de serviço</NavLink>
+        <NavLink to="/painel">Painel</NavLink>
       </nav>
       <main id="conteudo" className="pagina">
-        <Outlet />
+        <Suspense fallback={<p>Carregando a página</p>}>
+          <Outlet />
+        </Suspense>
       </main>
       <Rodape />
     </ProvedorAvisos>

@@ -1,0 +1,43 @@
+PONTOS DE CONTROLE DO ENCONTRO 24 · App das Equipes de Campo
+
+Projeto novo, numa pasta própria, fora da Central. Cada pasta aqui é o
+projeto inteiro naquele momento da aula, sem a node_modules.
+
+  0-criado          o projeto como o npm create vite cria (slide 6)
+  1-estrutura       sem o exemplo; app e features/inicio (slide 8)
+  2-atalho          o atalho @/ (slide 10)
+  3-regras          o .oxlintrc.json com as regras de camada e o curly (slide 13)
+  4-decisoes        docs/decisoes, CONVENCOES.md e README.md (slide 14)
+  5-tailwind        o Tailwind (slide 17)
+  6-shadcn          shadcn init e add sidebar card button (slide 19)
+  7-layout          o Layout com o Sidebar (slides 20 e 21)
+  8-tema            a cor da marca (slide 22)
+  9-cartoes         o CartaoIndicador e a página de início (slides 23 a 25)
+  10-porta-commit   Prettier, husky, lint-staged e .gitattributes (slide 27)
+
+COMO USAR
+Se você se perdeu: copie a pasta do ponto para onde quiser, renomeie para
+equipes-campo, e dentro dela rode, nesta ordem:
+  git init
+  npm install
+  git add .
+  git commit -m "chore: ponto de controle"
+
+No slide 14, copie do ponto 4-decisoes: os arquivos 0002 a 0006 da pasta
+docs/decisoes, o CONVENCOES.md e o README.md.
+
+Se a rede bloquear o shadcn (ui.shadcn.com), use o ponto 6-shadcn: ele já
+tem os arquivos que o shadcn gera.
+
+A PORTA DO COMMIT (quinta, no começo da segunda parte)
+Confira que você está na branch main (git branch). Copie do ponto 10-porta-commit, para a raiz do seu projeto: o package.json,
+o .prettierrc, o .gitattributes e a pasta .husky. Depois rode:
+  npm install
+  npm run formatar
+  git add .
+  git commit -m "chore: porta do commit"
+Se o commit não rodar nada, rode npx husky e tente de novo.
+
+Atenção: as pastas e arquivos que começam com ponto (.husky, .oxlintrc.json,
+.prettierrc, .gitattributes) podem ficar escondidos no Explorer do Windows.
+No VS Code eles aparecem normalmente.

@@ -6,3 +6,7 @@ playwright-report
 
 # Ignora o .env
 .env
+
+# Nao versiona arquivos (gerados para build/prod)
+dist/assets/*
+dist/index.html

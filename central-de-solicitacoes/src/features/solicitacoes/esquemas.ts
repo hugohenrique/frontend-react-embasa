@@ -14,12 +14,11 @@ export const esquemaNovaSolicitacao = z
     path: ["relato"],
   });
 
-// eventSchema (event-schema.ts)
 const esquemaEvento = z.object({
   de: z.enum(Status).nullable(),
   para: z.enum(Status),
   observacao: z.string(),
-  em: z.string()
+  em: z.string(),
 });
 
 export const esquemaSolicitacao = z.object({
@@ -34,7 +33,7 @@ export const esquemaSolicitacao = z.object({
 });
 
 export const esquemaSolicitacaoDetalhada = esquemaSolicitacao.extend({
-  historico: z.array(esquemaEvento)
+  historico: z.array(esquemaEvento),
 });
 
 export const esquemaSolicitacoesPaginadas = z.object({

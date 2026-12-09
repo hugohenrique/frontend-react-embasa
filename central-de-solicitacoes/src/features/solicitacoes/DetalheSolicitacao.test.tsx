@@ -29,6 +29,18 @@ describe("DetalheSolicitacao", () => {
     expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
   });
 
+  test("mostra o erro quando a resposta vem em outro formato", async () => {
+    servidor.use(
+      http.get("/api/solicitacoes/:numero", () => {
+        return HttpResponse.json({ numero: "26-00042", situacao: "aberta" });
+      }),
+    );
+
+    renderizarComProvedores(<DetalheSolicitacao numero="26-00042" />);
+
+    expect(await screen.findByText("Não foi possível abrir a solicitação.")).toBeInTheDocument();
+  });
+
   test("muda o status, avisa, e a tela mostra o status novo", async () => {
     let status: Status = Status.ABERTA;
     servidor.use(
@@ -48,18 +60,5 @@ describe("DetalheSolicitacao", () => {
 
     expect(await screen.findByText("Em atendimento")).toBeInTheDocument();
     expect(mostrarAviso).toHaveBeenCalledWith("Solicitação 26-00042: em atendimento.");
-  });
-
-  test("mostra o erro quando a resposta vem em outro formato", async () => {
-    const numero = "26-00042";
-    servidor.use(
-      http.get("/api/solicitacoes/:numero", () => {
-        return HttpResponse.json({ numero });
-      })
-    );
-
-    renderizarComProvedores(<DetalheSolicitacao numero={numero} />);
-
-    expect(await screen.findByText("Não foi possível abrir a solicitação.")).toBeInTheDocument();
   });
 });

@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encontro 24 — Um app do zero, como uma fábrica faz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F6F9; --ink:#141C26; --muted:#5A6575; --line:#D3DAE3;
+  --cobalt:#2E46F0; --cobalt-ink:#FFFFFF; --soft:#E6EAF7; --fail:#B3261E;
+  --code-bg:#141C26; --code-ink:#E7ECF3; --tag:#8FA2FF; --attr:#F2C46B; --str:#8EDDC1; --cmt:#7D8899;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0E131A;overflow:hidden}
+body{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.viewport{position:fixed;inset:0;display:grid;place-items:center}
+.stage{width:1280px;height:720px;position:relative;transform-origin:center center;background:var(--paper);overflow:hidden}
+.slide{position:absolute;inset:0;padding:72px 96px 80px;display:none;flex-direction:column}
+.slide.on{display:flex}
+.num{position:absolute;right:40px;bottom:28px;font:600 18px "Atkinson Hyperlegible",sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+.num b{color:var(--ink)}
+.course{position:absolute;left:96px;bottom:30px;font-size:16px;color:var(--muted)}
+
+h1,h2{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-.025em;line-height:1.02}
+h1{font-size:96px;font-weight:800}
+h2{font-size:58px;font-weight:700;margin-bottom:36px;max-width:1000px}
+p,li{font-size:30px;line-height:1.38}
+.lead{font-size:34px;line-height:1.35;max-width:980px}
+.muted{color:var(--muted)}
+ul.plain{list-style:none}
+ul.plain li{padding:14px 0;border-bottom:2px solid var(--line)}
+ul.plain li:last-child{border-bottom:0}
+ol.steps{list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:64px 1fr;align-items:baseline;padding:12px 0}
+ol.steps li::before{content:counter(s);font:800 40px "Bricolage Grotesque",sans-serif;color:var(--cobalt)}
+.small{font-size:24px}
+.ex-time{display:inline-block;font-weight:700;font-size:24px;color:var(--cobalt);margin-bottom:14px}
+
+/* Capa */
+.cover{justify-content:flex-end;padding-bottom:120px}
+.cover .kicker{font-size:28px;color:var(--muted);margin-bottom:24px}
+.cover h1{font-size:148px;letter-spacing:-.04em;max-width:1100px}
+.cover .date{font-size:28px;margin-top:36px}
+.cover .bar{position:absolute;left:0;top:0;bottom:0;width:22px;background:var(--cobalt)}
+
+/* Divisores de fase do ciclo */
+.phase{background:var(--cobalt);color:var(--cobalt-ink);justify-content:center}
+.phase .step{font:700 30px "Atkinson Hyperlegible",sans-serif;opacity:.8;margin-bottom:8px}
+.phase h1{font-size:190px;letter-spacing:-.05em;line-height:.9}
+.phase p{font-size:36px;margin-top:30px;max-width:1000px}
+.phase .num,.phase .num b,.phase .course{color:rgba(255,255,255,.75)}
+.phase ol{margin-top:26px}
+.phase ol li{font-size:34px;padding:6px 0}
+.phase ol.steps li::before{color:#fff;opacity:.7}
+
+/* Grades */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.col h3{font:700 36px "Bricolage Grotesque",sans-serif;margin-bottom:10px;letter-spacing:-.01em}
+.col p{font-size:26px}
+.rule-top{border-top:6px solid var(--ink);padding-top:18px}
+
+/* Etapas */
+.weeks{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:8px}
+.weeks div{padding:18px 16px 0 0;border-top:6px solid var(--line)}
+.weeks div:first-child{border-top-color:var(--cobalt)}
+.weeks b{display:block;font:800 52px "Bricolage Grotesque",sans-serif;color:var(--cobalt)}
+.weeks span{display:block;font-size:22px;font-weight:700;line-height:1.25;margin:6px 0 8px}
+.weeks small{font-size:18px;color:var(--muted)}
+
+/* Ciclo */
+.cycle{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:20px}
+.cycle div{background:var(--soft);padding:22px 18px;min-height:220px;display:flex;flex-direction:column;justify-content:space-between}
+.cycle b{font:800 44px "Bricolage Grotesque",sans-serif;color:var(--cobalt)}
+.cycle span{font-size:26px;font-weight:700;line-height:1.2}
+.cycle small{font-size:19px;color:var(--muted)}
+
+/* Fluxo */
+.flow{display:flex;align-items:stretch;gap:0;margin-top:30px}
+.flow div{flex:1;border:3px solid var(--ink);padding:22px 14px;text-align:center;font-size:24px;font-weight:700;background:#fff;display:grid;place-items:center;min-height:130px}
+.flow i{width:36px;display:grid;place-items:center;font-style:normal;font-size:30px;color:var(--cobalt)}
+.flow div.hl{background:var(--cobalt);color:#fff;border-color:var(--cobalt)}
+.flow-note{display:flex;gap:0;margin-top:14px}
+.flow-note span{flex:1;font-size:19px;color:var(--muted);text-align:center}
+
+/* Status */
+table.status{border-collapse:collapse;width:100%}
+table.status td{font-size:28px;padding:14px 0;border-bottom:2px solid var(--line)}
+table.status td:first-child{font:800 40px "Bricolage Grotesque",sans-serif;color:var(--cobalt);width:140px}
+
+/* Página-esquema */
+.wire{display:grid;grid-template-rows:80px 56px 1fr 64px;gap:10px;height:440px;width:560px}
+.wire div{border:3px solid var(--ink);display:flex;align-items:center;padding:0 18px;font:600 24px "JetBrains Mono",monospace;background:#fff}
+.wire .main{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:16px 18px;gap:10px}
+.wire .main span{border:2px dashed var(--muted);padding:10px;font-size:20px;color:var(--muted)}
+.wire .main em{font-style:normal}
+.wire .hl{border-color:var(--cobalt);color:var(--cobalt)}
+
+/* Títulos */
+.heads{font:600 28px "JetBrains Mono",monospace;line-height:2}
+.heads div:nth-child(2),.heads div:nth-child(3){padding-left:48px}
+.heads div:nth-child(4),.heads div:nth-child(5){padding-left:96px}
+.heads b{color:var(--cobalt)}
+
+/* Código */
+pre.code{background:var(--code-bg);color:var(--code-ink);font:400 22px/1.5 "JetBrains Mono",monospace;padding:26px 30px;white-space:pre;overflow:hidden}
+pre.code.sm{font-size:19px}
+pre.code .t{color:var(--tag);font-weight:600}
+pre.code .a{color:var(--attr)}
+pre.code .s{color:var(--str)}
+pre.code .c{color:var(--cmt);font-style:italic}
+.url{font:600 26px "JetBrains Mono",monospace;background:#fff;border:3px solid var(--ink);padding:18px 22px;margin:20px 0;word-break:break-all}
+.url b{color:var(--cobalt)}
+
+/* Grandes regras */
+.rule{font:700 44px/1.18 "Bricolage Grotesque",sans-serif;letter-spacing:-.015em;padding:28px 0;border-bottom:3px solid var(--line)}
+.rule code{font:600 40px "JetBrains Mono",monospace;color:var(--cobalt)}
+.rule:last-child{border-bottom:0}
+
+/* Checklist */
+.check{columns:2;column-gap:56px}
+.check li{list-style:none;font-size:25px;padding:8px 0 8px 44px;position:relative;break-inside:avoid}
+.check li::before{content:"";position:absolute;left:0;top:13px;width:24px;height:24px;border:3px solid var(--ink)}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em}
+
+.break{justify-content:center;align-items:flex-start}
+.break h1{font-size:170px;letter-spacing:-.05em}
+
+/* Pessoas e resultado */
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:6px}
+.people > div{border-top:6px solid var(--ink);padding-top:20px}
+.people b{display:block;font:800 60px "Bricolage Grotesque",sans-serif;letter-spacing:-.025em;margin-bottom:10px}
+.people p{font-size:26px}
+.people .tag-r{display:inline-block;font-weight:700;font-size:22px;padding:4px 12px;margin-bottom:14px}
+.people .ok{border-top-color:var(--cobalt)}
+.people .ok .tag-r{background:var(--cobalt);color:#fff}
+.people .fail{border-top-color:var(--fail)}
+.people .fail .tag-r{background:var(--fail);color:#fff}
+
+/* Teclado e foco */
+.kbd-wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:64px;align-items:center}
+.keys > div{display:grid;grid-template-columns:270px 1fr;align-items:center;padding:14px 0;border-bottom:2px solid var(--line);font-size:26px}
+.keys > div:last-child{border-bottom:0}
+kbd{display:inline-block;font:700 22px "JetBrains Mono",monospace;border:3px solid var(--ink);border-bottom-width:6px;border-radius:7px;padding:3px 12px;background:#fff;color:var(--ink)}
+.lbl-demo{display:block;font-size:26px;font-weight:700;margin-bottom:8px}
+.fake-input{display:block;height:64px;background:#fff;border:3px solid var(--muted);border-radius:4px;outline:5px solid var(--cobalt);outline-offset:5px}
+.fake-input.plain{outline:0}
+.focus-demo p{font-size:26px;margin-top:30px}
+
+/* Leitor de tela */
+.hear{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:40px;align-items:start}
+.hear small{display:block;font-size:22px;color:var(--muted);margin-bottom:14px}
+.voice{font:700 46px/1.15 "Bricolage Grotesque",sans-serif;color:var(--cobalt);letter-spacing:-.015em}
+
+/* Pergunta */
+.question{justify-content:center}
+.question h2{font-size:84px;font-weight:800;letter-spacing:-.035em}
+.question .lead{font-size:40px;max-width:1050px}
+
+/* Controles */
+.ctrl{position:fixed;right:14px;top:12px;display:flex;gap:6px;opacity:.25;transition:opacity .2s}
+.ctrl:hover,.ctrl:focus-within{opacity:1}
+.ctrl button{background:#fff;border:0;font:700 14px "Atkinson Hyperlegible",sans-serif;padding:8px 12px;cursor:pointer;color:var(--ink)}
+.ctrl button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.progress{position:fixed;left:0;top:0;height:4px;background:var(--cobalt);transition:width .2s}
+@media (prefers-reduced-motion:reduce){.progress{transition:none}}
+
+/* ===== Encontro 2 ===== */
+.people .new{border-top-color:var(--cobalt)}
+pre.code.xs{font-size:17px;padding:18px 20px;white-space:pre}
+pre.code .p{color:var(--attr)}
+pre.code .v{color:var(--str)}
+pre.code .k{color:var(--tag);font-weight:600}
+pre.code.strike{position:relative;opacity:.75}
+pre.code.strike::after{content:"";position:absolute;left:18px;right:18px;top:50%;height:4px;background:var(--fail);transform:rotate(-4deg)}
+
+.phone-row{display:grid;grid-template-columns:270px 1fr;gap:64px;align-items:center}
+.phone{width:250px;height:470px;border:10px solid var(--ink);border-radius:34px;overflow:hidden;background:#fff;position:relative}
+.phone img{width:100%;display:block}
+.phone::after{content:"";position:absolute;right:0;top:0;bottom:0;width:30px;background:linear-gradient(90deg,transparent,rgba(179,38,30,.35))}
+
+.anatomy{display:grid;grid-template-columns:1.5fr 1fr;gap:56px;align-items:center}
+.an-code{font:600 32px/1.6 "JetBrains Mono",monospace;background:var(--code-bg);color:var(--code-ink);padding:30px 36px}
+.an-sel{color:var(--tag)} .an-prop{color:var(--attr)} .an-val{color:var(--str)}
+.an-legend b.an-sel{color:#2E46F0} .an-legend b.an-prop{color:#9A6400} .an-legend b.an-val{color:#0F7A5C}
+
+table.status.sel td:first-child{font:600 26px "JetBrains Mono",monospace;color:var(--cobalt);width:400px;padding-right:20px}
+table.status.sel td{font-size:26px;padding:12px 0}
+table.status.sel code{color:var(--cobalt)}
+table.status.bp td:first-child{width:160px}
+
+.boxrow{display:grid;grid-template-columns:560px 1fr;gap:56px;align-items:center}
+.bm-margin,.bm-border,.bm-padding{position:relative;padding:44px 34px 30px}
+.bm-margin{border:3px dashed var(--muted);background:#fff}
+.bm-border{border:8px solid var(--ink);background:var(--soft)}
+.bm-padding{background:#D5DCF9}
+.bm-content{background:var(--cobalt);color:#fff;font:700 26px "Atkinson Hyperlegible",sans-serif;padding:30px;text-align:center}
+.boxrow span{position:absolute;left:14px;top:10px;font:600 19px "JetBrains Mono",monospace;color:var(--ink)}
+
+.sum{display:flex;align-items:center;gap:14px}
+.sum div{border:3px solid var(--ink);background:#fff;padding:16px 22px;text-align:center;min-width:150px}
+.sum b{display:block;font:800 40px "Bricolage Grotesque",sans-serif}
+.sum span{font-size:20px;color:var(--muted)}
+.sum i{font:800 44px "Bricolage Grotesque",sans-serif;font-style:normal;color:var(--cobalt)}
+.sum .hl{background:var(--fail);border-color:var(--fail);color:#fff}
+.sum .hl span{color:#fff}
+
+.flowdemo{border:3px solid var(--line);background:#fff;padding:14px;margin:6px 0 16px;min-height:200px}
+.flowdemo span{font:600 22px "JetBrains Mono",monospace;background:var(--soft);border:2px solid var(--cobalt);color:var(--cobalt);padding:10px 14px}
+.flowdemo.block span{display:block;margin-bottom:10px}
+.flowdemo.inline span{display:inline-block;margin-right:10px}
+
+.axes{position:relative;padding:20px 0 70px 70px}
+.ax-row{display:flex;gap:16px;border:3px solid var(--ink);padding:16px;background:#fff}
+.ax-row span{flex:1;background:var(--cobalt);color:#fff;font:700 22px "Atkinson Hyperlegible",sans-serif;padding:64px 0;text-align:center}
+.ax-main{position:absolute;left:70px;right:0;bottom:22px;border-top:4px solid var(--cobalt);font:700 20px "Atkinson Hyperlegible",sans-serif;color:var(--cobalt);padding-top:6px}
+.ax-main::after{content:"";position:absolute;right:-2px;top:-12px;border:10px solid transparent;border-left:16px solid var(--cobalt)}
+.ax-cross{position:absolute;left:24px;top:20px;bottom:70px;border-left:4px solid var(--muted);writing-mode:vertical-rl;transform:rotate(180deg);font:700 20px "Atkinson Hyperlegible",sans-serif;color:var(--muted);text-align:center;padding-right:6px}
+
+.gridd{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:3px solid var(--ink);padding:14px;background:#fff}
+.gridd span{background:var(--soft);border:2px solid var(--cobalt);font:700 22px "Atkinson Hyperlegible",sans-serif;color:var(--cobalt);padding:20px 14px}
+.gridd .wide{grid-column:1 / -1}
+
+.mf{display:flex;align-items:flex-end;gap:20px;margin-top:10px}
+.mf div{border:4px solid var(--ink);background:#fff;padding:18px;display:flex;flex-direction:column;justify-content:flex-end}
+.mf-1{width:200px;height:300px;border-color:var(--cobalt)!important;background:var(--soft)!important}
+.mf-2{width:330px;height:240px}
+.mf-3{width:460px;height:200px}
+.mf b{font:800 38px "Bricolage Grotesque",sans-serif;color:var(--cobalt)}
+.mf span{font-size:24px;font-weight:700}
+.mf small{font-size:19px;color:var(--muted)}
+
+.tap{display:flex;gap:24px;align-items:center;margin-top:26px}
+.tap span{background:#1B6CA8;color:#fff;font-weight:700}
+.tap-small{font-size:13px;padding:3px 9px;opacity:.85}
+.tap-ok{font-size:24px;padding:12px 26px;min-height:56px;display:inline-flex;align-items:center}
+
+.cols12{display:grid;grid-template-columns:repeat(12,1fr);gap:10px;margin-top:6px;background:repeating-linear-gradient(90deg,var(--soft) 0 calc((100% - 110px)/12),transparent calc((100% - 110px)/12) calc((100% - 110px)/12 + 10px));padding:10px 0}
+.cols12 .lbl-row{background:var(--cobalt);color:#fff;font-size:22px;font-weight:700;padding:16px 14px;white-space:nowrap;overflow:hidden}
+.cols12 .lbl-row code{color:#fff}
+.c12{grid-column:span 12}.c6{grid-column:span 6}.c4{grid-column:span 4}
+
+table.compare{border-collapse:collapse;width:100%}
+table.compare th{font:700 30px "Bricolage Grotesque",sans-serif;text-align:left;padding:10px 0;border-bottom:4px solid var(--ink)}
+table.compare th:nth-child(3){color:var(--cobalt)}
+table.compare td{font-size:25px;padding:12px 0;border-bottom:2px solid var(--line);vertical-align:top}
+table.compare td:first-child{color:var(--muted);width:280px}
+table.compare td:nth-child(2){width:380px}
+
+/* ===== Encontro 3 ===== */
+.msgbox{display:inline-block;margin-top:18px;padding:12px 18px;border-left:6px solid var(--fail);background:#FBE3E1;color:#8C1D16;font:700 28px "Atkinson Hyperlegible",sans-serif}
+.weeks.four{grid-template-columns:repeat(4,1fr)}
+.weeks.four span{font-size:26px}
+table.compare.passos td:last-child{font:800 30px "Bricolage Grotesque",sans-serif;color:var(--cobalt);width:170px}
+table.compare.passos td:first-child{width:120px}
+table.compare.passos td:nth-child(2){width:auto}
+pre.code .k{color:var(--tag);font-weight:600}
+.bignum{font:800 120px/1 "Bricolage Grotesque",sans-serif;color:var(--cobalt);margin:8px 0}
+.h2code{font:700 54px "JetBrains Mono",monospace;color:var(--cobalt)}
+.arr{display:flex;align-items:center;gap:24px;margin-top:6px}
+.arr>div{display:flex;gap:10px;border:3px solid var(--ink);background:#fff;padding:14px}
+.arr span{font:700 22px "Atkinson Hyperlegible",sans-serif;background:var(--soft);border:2px solid var(--line);padding:16px 14px;min-width:84px;text-align:center}
+.arr .c-a{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.arr .arr-out{border-color:var(--cobalt)}
+.arr .txt span{font-family:"JetBrains Mono",monospace;font-size:19px;background:#fff;border-color:var(--cobalt);color:var(--cobalt)}
+.arr i{font:800 54px "Bricolage Grotesque",sans-serif;font-style:normal;color:var(--cobalt)}
+
+/* ===== Encontro 5 ===== */
+.weeks.five{grid-template-columns:repeat(5,1fr)}
+.weeks.five div:first-child{border-top-color:var(--line)}
+.weeks.five div.hl{border-top-color:var(--cobalt)}
+.weeks.five span{font-size:25px}
+.weeks.five small{font-size:19px}
+.fromto{display:grid;grid-template-columns:1fr 60px 1fr;align-items:stretch;margin-top:10px}
+.fromto>div{border-top:6px solid var(--line);padding-top:20px}
+.fromto .new{border-top-color:var(--cobalt)}
+.fromto small{display:block;font-size:22px;color:var(--muted);margin-bottom:8px}
+.fromto b{display:block;font:800 48px/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin-bottom:16px}
+.fromto .new b{color:var(--cobalt)}
+.fromto .old b{color:var(--muted)}
+.fromto p{font-size:27px}
+.fromto i{font:800 60px "Bricolage Grotesque",sans-serif;font-style:normal;color:var(--cobalt);display:grid;place-items:center}
+.base-bar{margin-top:30px;background:var(--soft);border-left:8px solid var(--cobalt);padding:20px 24px;font-size:26px}
+.lts{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.lts div{border-top:6px solid var(--line);padding:18px 20px 0 0}
+.lts .hl{border-top-color:var(--cobalt)}
+.lts b{display:block;font:800 72px "Bricolage Grotesque",sans-serif;color:var(--ink)}
+.lts .hl b{color:var(--cobalt)}
+.lts .dim b{color:var(--muted)}
+.lts span{display:block;font-size:28px;font-weight:700}
+.lts small{display:block;font-size:21px;color:var(--muted);margin-top:6px}
+.term{background:var(--code-bg);color:var(--code-ink);font:400 26px/1.55 "JetBrains Mono",monospace;padding:24px 30px;white-space:pre-wrap;word-break:break-word}
+.term.sm{font-size:21px}
+.term .pr{color:var(--tag);font-weight:700}
+.term .out{color:var(--cmt)}
+.term .c{color:var(--attr)}
+.term b{color:var(--str)}
+table.parts{border-collapse:collapse;width:100%;margin-top:18px}
+table.parts td{font-size:23px;padding:8px 0;border-bottom:2px solid var(--line);vertical-align:baseline}
+table.parts td:first-child{width:330px;padding-right:18px}
+table.parts code{font-weight:700;color:var(--cobalt)}
+.kbd-line{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:28px}
+.kbd-line i{font:800 34px "Bricolage Grotesque",sans-serif;font-style:normal;color:var(--cobalt)}
+.kbd-line span{color:var(--muted)}
+.kbd-line b{font-weight:700}
+.stack{display:grid;gap:18px}
+table.status.deps td:first-child{width:300px;white-space:nowrap;font-family:"JetBrains Mono",monospace;font-size:24px}
+.ctree .kids.even{grid-template-columns:1fr 1fr 1fr}
+.stack pre.code{margin:0}
+.big-idea{font:700 40px/1.25 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em;margin:6px 0 34px;max-width:1080px}
+.big-idea code{font-size:34px}
+.msgbox.long{font-size:25px;line-height:1.35;max-width:1060px}
+.tree{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+.tree div{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:baseline;padding:11px 0;border-bottom:2px solid var(--line)}
+.tree div>code{font:700 21px "JetBrains Mono",monospace;color:var(--ink)}
+.tree div.hl>code{color:var(--cobalt)}
+.tree span{font-size:21px;line-height:1.3;color:var(--muted)}
+.tree span code{font-size:19px;color:var(--ink)}
+.screens{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.screens div{border:3px solid var(--ink);background:#fff;padding:16px 18px;min-height:260px;display:flex;flex-direction:column;gap:10px}
+.screens small{font:700 24px "Atkinson Hyperlegible",sans-serif;padding-bottom:6px;border-bottom:3px solid var(--ink)}
+.screens span{height:30px;background:var(--soft);border-left:6px solid var(--cobalt)}
+.screens em{margin-top:auto;font-style:normal;font-size:21px;color:var(--muted)}
+.ctree{display:flex;flex-direction:column;align-items:center;gap:0;margin-top:4px}
+.ctree>div.root{font:700 28px "JetBrains Mono",monospace;background:var(--ink);color:#fff;padding:12px 34px}
+.ctree .kids{display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:26px;width:100%;margin-top:34px;border-top:4px solid var(--ink);padding-top:26px;position:relative}
+.ctree .kids::before{content:"";position:absolute;left:50%;top:-38px;height:34px;border-left:4px solid var(--ink)}
+.ctree .kids>div{font:700 26px "JetBrains Mono",monospace;border:3px solid var(--ink);background:#fff;padding:16px;text-align:center;align-self:start}
+.ctree .kids>div.hl{border-color:var(--cobalt);color:var(--cobalt)}
+.ctree small{display:block;font:400 19px "Atkinson Hyperlegible",sans-serif;color:var(--muted);margin-top:4px}
+.ctree .sub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ctree .sub span{font:600 18px "JetBrains Mono",monospace;background:var(--soft);border:2px solid var(--cobalt);padding:10px 4px;color:var(--cobalt)}
+pre.code .tg{color:var(--tag);font-weight:600}
+/* ===== Encontro 6 ===== */
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:10px}
+.twin>div{border:3px solid var(--ink);background:#fff;padding:26px 28px;display:flex;flex-direction:column;gap:10px}
+.twin>div.dark{background:var(--code-bg);border-color:var(--code-bg);color:var(--code-ink)}
+.twin small{font-size:21px;color:var(--muted)}
+.twin .dark small{color:var(--cmt)}
+.twin b{font:700 34px "JetBrains Mono",monospace}
+.twin .dark b{color:var(--str)}
+.twin span{font-size:22px;color:var(--muted)}
+.twin .dark span{color:var(--cmt)}
+.loop{display:flex;align-items:stretch;gap:10px}
+.loop>div{flex:1;border:3px solid var(--ink);background:#fff;padding:18px 14px;font-size:23px;font-weight:700;display:grid;place-items:center;text-align:center;line-height:1.25}
+.loop>div.hl{border-color:var(--cobalt);background:var(--cobalt);color:#fff}
+.loop>div span{display:block;width:100%;text-align:center}
+.loop>div code{font-size:19px}
+.loop i{font:800 34px "Bricolage Grotesque",sans-serif;font-style:normal;color:var(--cobalt);display:grid;place-items:center}
+.msgbox.warnbox{background:#FDF1DC;color:#6B4100;border-left-color:#8A5300}
+.msgbox small{display:block;font-weight:400;margin-top:6px}
+table.status.quiz td:first-child{width:70px;font:800 34px "Bricolage Grotesque",sans-serif;color:var(--cobalt)}
+table.quiz td code{font-size:25px}
+.col pre.code{margin:6px 0 12px}
+
+pre.code .at{color:var(--attr)}
+
+pre.code.xxs{font-size:15px;line-height:1.38}
+table.status.deps.rest td:first-child{width:640px}
+img.alvo{display:block;width:100%;max-height:470px;object-fit:cover;object-position:top;border-radius:8px;box-shadow:0 8px 30px rgba(16,40,64,.18)}
+.slide pre.code{flex-shrink:0}
+/* ===== Notas e modo apresentador ===== */
+aside.notes{display:none}
+body.embed .ctrl,body.embed .progress{display:none}
+body.embed{cursor:default}
+body.presenter .viewport,body.presenter .progress,body.presenter .ctrl{display:none}
+body.presenter{background:#F4F5F7;color:#14181F;overflow:hidden}
+.pres{--pres-fonte:20px;position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.pres-topo{display:flex;align-items:center;gap:22px;padding:10px 18px;background:#14181F;color:#fff}
+.pres-pos{display:flex;align-items:baseline;gap:12px;min-width:0;flex:1}
+.pres-pos b{font:800 22px "Bricolage Grotesque",sans-serif;white-space:nowrap}
+.pres-pos span{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pres-bloco{font-size:15px;color:#C7CDFF;white-space:nowrap}
+.pres-rel{display:flex;align-items:center;gap:10px;font:700 20px "JetBrains Mono",monospace}
+.pres-rel button{font:inherit;background:#2E46F0;color:#fff;border:0;border-radius:6px;padding:4px 10px;cursor:pointer}
+.pres-bt{display:flex;gap:6px}
+.pres-bt button{min-width:44px;min-height:40px;font:700 16px system-ui;background:#2A303C;color:#fff;border:1px solid #444C5C;border-radius:6px;cursor:pointer}
+.pres-bt button:focus-visible,.pres-rel button:focus-visible{outline:3px solid #9AA8FF;outline-offset:2px}
+.pres-corpo{display:grid;grid-template-columns:minmax(320px,38%) 1fr;min-height:0}
+.pres-telas{padding:14px 16px;overflow:auto;border-right:1px solid #D9DCE3;background:#fff}
+.pres-rot{margin:4px 0 6px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#5A6170}
+.pres-quadro{position:relative;width:100%;aspect-ratio:16/9;border:2px solid #14181F;background:#fff;overflow:hidden}
+.pres-quadro iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.pres-prox{width:70%;opacity:.85;border-color:#9AA0AE}
+.pres-dica{margin-top:14px;font-size:13px;color:#5A6170}
+.pres-notas{overflow:auto;padding:18px 28px 80px;font-size:var(--pres-fonte);line-height:1.55}
+.pres-notas:focus-visible{outline:3px solid #2E46F0;outline-offset:-3px}
+.pres-notas .fio{margin:0 0 14px;padding:10px 14px;background:#EEF1FF;border-left:6px solid #2E46F0;font-weight:700}
+.pres-notas .fio::before{content:"Fio · ";color:#2E46F0;font-weight:800}
+.pres-notas .tela{margin:0 0 10px;font-size:.82em;color:#5A6170}
+.pres-notas .tela::before{content:"Compartilhando: ";font-weight:700;color:#14181F}
+.pres-notas .act{margin:10px 0;padding:10px 14px;background:#E6F4EC;border-left:6px solid #2E7D4F;font-size:.92em}
+.pres-notas .act::before{content:"Faça · ";font-weight:800;color:#2E7D4F}
+.pres-notas .say{margin:10px 0;font-family:"Literata",Georgia,serif;font-size:1.05em}
+.pres-notas .q{margin:12px 0 4px;padding:10px 14px;background:#FFF4DB;border-left:6px solid #A86B00;font-weight:700}
+.pres-notas .q::before{content:"Pergunte · ";color:#8A5300}
+.pres-notas .r{margin:0 0 12px;padding:6px 14px;font-size:.88em;color:#4A4F5A;border-left:6px solid #F1DEB0}
+.pres-notas .r::before{content:"Esperado: ";font-weight:700}
+.pres-notas .ponte{margin:16px 0 0;font-style:italic;color:#4A4F5A}
+.pres-notas .ponte::before{content:"Ponte → ";font-style:normal;font-weight:700;color:#14181F}
+.pres-notas details{margin:12px 0;border-left:5px solid #B3261E;padding:4px 12px;font-size:.92em}
+.pres-notas summary{cursor:pointer;color:#B3261E;font-weight:700}
+.pres-notas code{font-family:"JetBrains Mono",monospace;font-size:.86em;background:#EEF0F4;padding:1px 4px;border-radius:3px}
+.pres-notas .dig{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start;margin:10px 0;padding:10px 0;border-top:1px dashed #C9CDD6}
+.pres-notas .dig .say{margin:0;font-size:.98em}
+.nc-caixa{position:relative;margin:8px 0}
+.nc-caixa pre.nc{margin:0;padding:12px 84px 12px 14px;background:#14181F;color:#E7EAF0;border-radius:6px;font:14px/1.5 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.nc-caixa .copiar{position:absolute;top:6px;right:6px;padding:4px 10px;font:600 13px system-ui;background:#2A303C;color:#fff;border:1px solid #555;border-radius:5px;cursor:pointer}
+pre.nc .k{color:#C792EA}pre.nc .s{color:#C3E88D}pre.nc .c{color:#7A8499;font-style:italic}pre.nc .tg{color:#82AAFF}pre.nc .at{color:#FFCB6B}
+
+.pres-notas .cod-rot{margin:14px 0 0;font-size:.72em;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#5A6170}
+.pres-notas .dig pre.nc{white-space:pre-wrap;word-break:break-word}
+/* ===== Encontro 15 ===== */
+ol.opcoes{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;max-width:1100px}
+ol.opcoes li{display:flex;gap:20px;align-items:baseline;font-size:30px;line-height:1.25;padding:14px 22px;background:var(--soft);border-left:8px solid var(--line)}
+ol.opcoes li b{font:800 34px "Bricolage Grotesque",sans-serif;color:var(--cobalt);min-width:30px}
+.quando{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:12px;max-width:1100px}
+.quando div{border-top:8px solid var(--cobalt);padding-top:16px}
+.quando div+div{border-top-color:#0F6E6A}
+.quando b{display:block;font:800 54px/1.05 "Bricolage Grotesque",sans-serif}
+.quando p{font-size:29px;margin:10px 0 0}
+.endereco{display:inline-block;font:700 36px "JetBrains Mono",monospace;background:var(--code-bg);color:var(--code-ink);padding:18px 28px;border-radius:8px;margin:6px 0 0}
+.endereco i{color:var(--str);font-style:normal}
+.doc{margin-top:18px;font-size:22px;color:var(--muted,#5b6472)}
+.doc b{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--cobalt)}
+
+ol.opcoes.compacta{gap:8px;margin-top:14px}
+ol.opcoes.compacta li{font-size:26px;padding:9px 20px}
+ol.opcoes.compacta li b{font-size:30px}
+
+p.chat{margin-top:20px;padding:12px 20px;border-left:8px solid var(--cobalt);background:rgba(37,64,214,.08);font-size:26px}
+p.chat b{color:var(--cobalt)}
+</style>
+<style>
+.decisao{display:grid;grid-template-columns:150px 1fr;border-top:3px solid var(--ink);font-size:23px;line-height:1.32;margin-top:4px}
+.decisao>div{padding:9px 6px;border-bottom:1px solid var(--line)}
+.decisao .d-l{font-weight:700;color:var(--muted);font-size:15px;text-transform:uppercase;letter-spacing:.05em;padding-top:10px}
+.decisao .d-esc{font-weight:700;color:var(--cobalt)}
+.decisao ul{margin:0;padding-left:24px;font-size:23px}.decisao li{margin:1px 0;font-size:inherit;line-height:inherit}
+.pq{margin-top:8px;font-size:19px;padding:8px 14px;background:var(--soft);border-left:8px solid var(--ink)}
+.pq code{font-size:.92em}
+</style></head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="viewport"><div class="stage" id="stage">
+
+<!-- 1 -->
+<section class="slide cover">
+  <div class="bar"></div>
+  <p class="kicker">Desenvolvimento Front-end com React · Etapa 6</p>
+  <h1>Um app do zero, como uma fábrica faz</h1>
+  <p class="date">Encontro 24, quarta-feira, 9 de dezembro de 2026</p>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2>O App das Equipes de Campo</h2>
+  <div class="two" style="grid-template-columns:1.75fr 1fr;gap:26px;align-items:start">
+    <div class="col"><img alt="O app no computador, com menu lateral e três cartões de indicadores, e no celular, com os cartões um embaixo do outro e o menu recolhido" style="width:100%;border-radius:12px;box-shadow:0 4px 18px rgb(0 0 0 / 15%)" src="data:image/jpeg;base64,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BRgDAoqCxvIL62We1kWSJuhFT16MZKSUou6ZyNOLswooopiIaKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigApkv8Aqn/3TT6ZL/qn/wB00AWR0ooHSigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAKVFFFUIKu1Sq7SYIKz7PToRO95OiyXcvJdhnaOyj0FaB6Gmxf6pP8AdFZzpxm05K9i4zcbpPcdRVTUNStdP8oXTuDKSEVI2cnAyeFBNTxzRyRq6t8rLu+YbTj3B5FWSSUUEgDJIA9aTcPUdcdaAFopNy7c7hj1zRkZxkelAC0VDc3UNtEJJWOzO3KqW5/CpQwOPUjOD1oAWiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACkZQwwwBHoaWigDPg0+KyvjLaKIo5uJI14UnswHY1oUyT70f+9/Q0+ohTjTVoqyKlNzd5BRRRVkkNFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUyX/VP/umn0yX/VP/ALpoAsjpRQOlFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAUqKKKoQVdqlV2kwQHoabF/qk/3RTj0NNi/1Sf7opDMfxBY3V1cWM1oofyC+5ftDQn5lxwwBqpJoDXN6Li5hgYmeJ2DsXOxY9pXJHPzfnXSMQoyxAHqab50R6SJ/30KAOdu9Fu5NB0+0VkeS2cM8e4bZFAYAZZSOMg8jtVUeG7/YoWdExb+RjzCSGKEebnA+YZ2jj7v4V19FAHHQeHruONWkt4J03km0llHlnKBd3yoADx6dD1zU82iai5MEbRRRF3kEyyNlS0BjAAxng85z0966qigDiv7LudQ04C2020tUaRlaPceCFK7xuXHX0Gcd81c0zRb+G9tZLkQF0dZZLoSEyECPaY8Y6Z56/hmupooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAGSfej/3v6Gn0yT70f8Avf0NPoAKKKKAIaKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigApkv+qf8A3TT6ZL/qn/3TQBZHSigdKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooApUUUVQgq7VKrtJggPQ02L/AFSf7opx6Gmxf6pP90Uhnj37WOoNY/B28SOQxvdXUEAYHH8W8/ohrxzwrH8JoNW0RNRHjGyndomjv7pjHayyjByO+wt3x9cV9HfGO31+fwbJJ4U03TdU1GCVZfsl/brMsiAEHYCQN4zx+I714n8Qb3xj8X9G0fwrb+Ab/RpYrhJLq8u12Qw4UqduQMDknHXgDFAH1ICCMjkUVDYwfZbK3t95fyo1j3HqcDGamoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAZJ96P/e/oafTJPvR/739DT6ACiiigCGiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKZL/AKp/900+mS/6p/8AdNAFkdKKB0ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigClRRRVCCrtUqu0mCA9DTYv9Un0FOqNT5fynO3saQySim+Yn99fzo8xP76/nQA6im+Yn99fzo8xP76/nQA6im+Yn99fzo8xP76/nQA6im+Yn99fzo8xP76/nQA6im+Yn99fzo8xP76/nQA6im+Yn99fzo8xP76/nQA6im+Yn99fzo8xP76/nQA6im+Yn99fzo8xP76/nQA6im+Yn99fzo8xP76/nQA6im+Yn99fzo8xP76/nQA6im+Yn99fzo8xP76/nQA6im+Yn99fzo8xP76/nQA6im+Yn99fzo8xP76/nQA6im+Yn99fzo8xP7yn6GgBJPvR/739DT6YAWcMQQB0B/nT6ACiiigCGiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKZL/AKp/900+mS/6p/8AdNAFkdKKB0ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigClRRRVCCrtUqu0mCCiiuG8VeKNabUpNH8F6UuoX8QH2m5mbbBbkjIUnjLY5xniolNQV2dGHw88RPkhbzbdkl3bZ3OB6CjA9BXk/2X4vtz9u0BM/w46f8AjtH2T4v/APQQ0D/vn/7Csvb/AN1/ceh/ZK/5/wBP/wACf+R6xgegowPQV5P9k+L/AP0ENA/75/8AsKPsnxf/AOghoH/fP/2FHt/7r+4P7JX/AD/p/wDgT/yPWMD0FGB6CvJ/snxf/wCghoH/AHz/APYUfZPi/wD9BDQP++f/ALCj2/8Adf3B/ZK/5/0//An/AJHrGB6CjA9BXk/2T4v/APQQ0D/vn/7Cj7J8X/8AoIaB/wB8/wD2FHt/7r+4P7JX/P8Ap/8AgT/yPWMD0FGB6CvJ/snxf/6CGgf98/8A2FH2T4v/APQQ0D/vn/7Cj2/91/cH9kr/AJ/0/wDwJ/5HrGB6CjA9BXk/2T4v/wDQQ0D/AL5/+wo+yfF//oIaB/3z/wDYUe3/ALr+4P7JX/P+n/4E/wDI9YwPQUYHoK8n+yfF/wD6CGgf98//AGFH2T4v/wDQQ0D/AL5/+wo9v/df3B/ZK/5/0/8AwJ/5HrGB6CjA9BXk/wBk+L//AEENA/75/wDsKPsnxf8A+ghoH/fP/wBhR7f+6/uD+yV/z/p/+BP/ACPWMD0FGB6CvJ/snxf/AOghoH/fP/2FH2T4v/8AQQ0D/vn/AOwo9v8A3X9wf2Sv+f8AT/8AAn/kesYHoKMD0FeT/ZPi/wD9BDQP++f/ALCj7J8X/wDoIaB/3z/9hR7f+6/uD+yV/wA/6f8A4E/8j1jA9BRgegryf7J8X/8AoIaB/wB8/wD2FH2T4v8A/QQ0D/vn/wCwo9v/AHX9wf2Sv+f9P/wJ/wCR6xgegowPQV5P9k+L/wD0ENA/75/+wo+yfF//AKCGgf8AfP8A9hR7f+6/uD+yV/z/AKf/AIE/8j1jA9BRgegryf7J8X/+ghoH/fP/ANhR9k+L/wD0ENA/75/+wo9v/df3B/ZK/wCf9P8A8Cf+R6xgegowPSvJ/snxf/6CGgf98/8A2FKqfF21YStJoN6q8mEfLu9s4X+dHt/7r+4X9k9q9P8A8C/4B6vRXN+DfEsmuRT2+o2Eumaxa4FzZy84B6Mp/iU46iukraMlJXR5tajOjN05rVBRRRTMyGiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKZL/AKp/900+mS/6p/8AdNAFkdKKB0ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigClRRRVCCrtUqu0mCA9KradbR2lqscKgAkux7szHJJ9yTVk9DTYv8AVJ/uikVd2sOorO1XVE02WHzkJhZJZHYdVCLu4HeoP+Eisw0iyR3UZj3Bt8JABCb8fUryKBGxRWP/AMJFZCMFluEkYrtiaIh2BBIIHpgH8qjm8SWp8j7GslwsskSGQKQi78YyfXBzigDcorBXxHE62XlRSSNM8SOyqdiF1DY3Y64IOPcVL/wkdjsYkTiQOqCJoyHJYErwfUK3X0oA2aKZBKs8McqBgrqGAZSDz6g9KfQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAVp7aJr23uSoE0YZAw67SOR9MgH8Ks0yT70f+9/Q0+gbbe4UUUUCIaKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigApkv+qf8A3TT6ZL/qn/3TQBZHSigdKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooApUUUVQgq7VKrtJggPQ02L/AFSf7opx6Gmxf6pP90UhlTU9Mg1EAXG/ASSP5Tjh1wf0qvf6LBdx3I3ukkzNJuzkBjEY849MHpUuv6zp/h/SLnVNZuo7Sxt13SSyHgD+p9hXnGgfH3wJrWs2+mw3t3bSXDiOGW6tjHFIx4ADdsn1xQB3I8MWzRL59xczTrt2zyFWZQqkAAFcYwx6g9c9al/4R21EkbJLcpGjRuYlcbXZMBWPGc8DPODWzRQBiJ4btEMQSa6WKMo3lCQbSypsDHjOcAd8cZqKPwpZpC8YnuDvVFYnYQQu7GV27T949Qc9evNdBRQBDZ20dnaQ20O7y4kCLuOTgD1qaiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAZJ96P/AHv6Gn0yT70f+9/Q0+gAooooAhooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACmS/6p/900+mS/6p/wDdNAFkdKKB0ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigClRRRVCCrtUqu0mCA9DTYv9Un+6KcehpsX+qT/AHRSGcl8VNB8N6/4RnTxrK0Wi2jC7lcTGMKVBAJI69Tx64rwjW4bz44TaHpHgvQDpfgzR5xjV7lAhZVG0rGOvTsM84JxXtPxp8DXnxD8IJodlqaaaDcpPK7xmQOqhvlwCO5B/wCA1w+lfC34l6VYW1jp/wAS4rezt0EcUMemqFVR0A5oA90RdiKoJOBjJpaSMFY1DHcwABPqaWgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigBkn3o/wDe/oafTJPvR/739DT6ACiiigCGiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKZL/qn/wB00+mS/wCqf/dNAFkdKKB0ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigClRRRVCCrtUqu0mCA9DTYf9Un0xTqYVKklMYPUGkMfRTNzf88z+Yo3t/wA82/MUAPopm9v+ebfmKN7f882/MUAPopm9v+ebfmKN7f8APNvzFAD6KZvb/nm35ije3/PNvzFAD6KZvb/nm35ije3/ADzb8xQA+imb2/55t+Yo3t/zzb8xQA+imb2/55t+Yo3t/wA82/MUAPopm9v+ebfmKN7f882/MUAPopm9v+ebfmKN7f8APNvzFAD6KZvb/nm35ije3/PNvzFAD6KZvb/nm35ije3/ADzb8xQA+imb2/55t+Yo3t/zzb8xQA+imb2/55t+Yo3t/wA82/MUAPopm9v+ebfmKNzn+Aj6kUAEn34x75/Sn01VIJZjlj+lOoAKKKKAIaKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigApkv+qf8A3TT6ZL/qn/3TQBZHSigdKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooApUUUVQgq7VKrtJggooopDCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCGiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKZL/AKp/900+mS/6p/8AdNAFkdKKB0ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigClRRRVCCrtUqu0mCCiiikMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAIaKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigApkv+qf/dNPpkv+qf8A3TQBZHSigdKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooApUUUVQgq7VKrtJggooopDCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCGiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKZL/qn/wB00+mS/wCqf/dNAFkdKKB0ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigClRRRVCCrtUqu0mCCiiikMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAIaKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigApkv+qf8A3TT6ZL/qn/3TQBZHSigdKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooApUUUVQgq7VKrtJggooopDCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCGiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKZL/AKp/900+mS/6p/8AdNAFkdKKB0ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigClRRRVCCrtUqu0mCCiiikMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAIaKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigApkv+qf/dNPpkv+qf8A3TQBZHSigdKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooApUUUVQgq7VKrtJggooopDCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCGiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKZL/qn/wB00+mS/wCqf/dNAFkdKKB0ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigClRRRVCCrtUqu0mCCiiikMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAIaKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigApkv+qf8A3TT6ZL/qn/3TQBZHSigdKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooApUUUVQgq7VKrtJggooopDCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCGiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKZL/AKp/900+mS/6p/8AdNAFkdKKB0ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigClRRRVCCrtUqu0mCCiiikMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAIaKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigApkv+qf/dNPpkv+qf8A3TQBZHSigdKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooApUUUVQgq7VKrtJggooopDCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCGiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKZL/qn/wB00+mS/wCqf/dNAFkdKKB0ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigClRRRVCCrtUqu0mCCiiikMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Z"><p class="doc" style="margin-top:10px">Ao fim da manhã, no computador e no celular.</p></div>
+    <div class="col"><pre class="code xxs" style="font-size:14px;line-height:1.4" data-src="contrato" data-lang="txt"></pre></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2>Do curso ao produto: vocês já conhecem cada peça</h2>
+  <pre class="code xs" style="font-size:19px;line-height:1.55" data-src="mapaCurso" data-lang="txt"></pre>
+  <p class="chat">No chat: qual dessas peças vocês acham que usamos primeiro, ainda hoje?</p>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h2>O que uma fábrica entrega, além das telas</h2>
+  <pre class="code xs" style="font-size:19px;line-height:1.6" data-src="fabrica" data-lang="txt"></pre>
+  <p class="doc">Michael Nygard, Documenting Architecture Decisions: <b>cognitect.com/blog/2011/11/15/documenting-architecture-decisions</b> · Epic Stack: <b>github.com/epicweb-dev/epic-stack/tree/main/docs/decisions</b></p>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <span class="ex-time">Decisão · registro 0002</span>
+  <h2>Como o projeto nasce: Vite e React</h2>
+  <div class="decisao">
+    <div class="d-l">Problema</div><div>Um app interno, atrás de login, que conversa com uma API separada.</div>
+    <div class="d-l">Opções</div><div><ul><li>Framework: Next.js, React Router em modo framework (rotas, dados, servidor se preciso)</li><li>Vite + React, com as bibliotecas que escolhemos para rotas e dados</li></ul></div>
+    <div class="d-l">Escolha</div><div class="d-esc">Vite + React + TypeScript, pelo modelo react-ts</div>
+    <div class="d-l">Por quê</div><div>Sem busca do Google nem página montada no servidor; rotas e dados com React Router e TanStack Query, que já conhecemos</div>
+    <div class="d-l">Custo</div><div>O primeiro acesso baixa o JavaScript; as convenções que um framework daria, montamos nós</div>
+  </div>
+  <p class="doc">React, Build a React app from Scratch: <b>react.dev/learn/build-a-react-app-from-scratch</b></p>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <span class="ex-time">Faça comigo · passo 1 de 5</span>
+  <h2>Criar o projeto com o Vite</h2>
+  <pre class="code xs" data-src="criar" data-lang="txt"></pre>
+  <p class="doc">Vite, Getting Started: <b>vite.dev/guide</b></p>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <span class="ex-time">Decisão · registro 0001</span>
+  <h2>Pastas por funcionalidade</h2>
+  <div class="decisao">
+    <div class="d-l">Problema</div><div>Com 30 telas, quem chega precisa achar o código das ordens sem perguntar.</div>
+    <div class="d-l">Opções</div><div><ul><li>Por tipo: components, hooks, pages, com todos os assuntos misturados</li><li>Por funcionalidade: uma pasta por assunto do negócio, e uma base compartilhada</li></ul></div>
+    <div class="d-l">Escolha</div><div class="d-esc">Por funcionalidade: app · features · base (components, hooks, lib)</div>
+    <div class="d-l">Por quê</div><div>O que muda junto fica junto; cada feature se expõe só pelo index.ts</div>
+    <div class="d-l">Custo</div><div>Decidir quando algo sai da feature e vai para a base: quando duas features precisarem</div>
+  </div>
+  <p class="doc">Bulletproof React, Project Structure: <b>github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md</b></p>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <span class="ex-time">Faça comigo · passo 2 de 5</span>
+  <h2>Limpar o modelo e criar a estrutura</h2>
+  <div class="two" style="grid-template-columns:auto auto;gap:20px">
+    <div class="col"><pre class="code xxs" style="font-size:13px;line-height:1.3;padding:12px 16px" data-src="estrutura1" data-lang="tsx"></pre></div>
+    <div class="col"><pre class="code xxs" style="font-size:13px;line-height:1.3;padding:12px 16px" data-src="estrutura2" data-lang="tsx"></pre></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2>A regra da arquitetura: as importações têm um sentido só</h2>
+  <svg viewBox="0 0 1000 260" role="img" aria-label="Três camadas: components, hooks e lib à esquerda, features no meio, app à direita; setas mostram que features usa a base e app usa features e a base, nunca ao contrário" style="width:100%;height:auto">
+    <g font-size="22" font-weight="700" fill="currentColor" text-anchor="middle">
+      <rect x="20" y="60" width="260" height="110" rx="14" fill="none" stroke="currentColor" stroke-width="2"/><text x="150" y="108" font-size="19">components · hooks · lib</text><text x="150" y="138" font-size="15" font-weight="400">a base: o que todos usam</text>
+      <rect x="370" y="60" width="260" height="110" rx="14" fill="#0b6aa8"/><text x="500" y="108" fill="#fff">features</text><text x="500" y="138" font-size="15" font-weight="400" fill="#fff">o negócio, uma pasta por assunto</text>
+      <rect x="720" y="60" width="260" height="110" rx="14" fill="none" stroke="currentColor" stroke-width="2"/><text x="850" y="108">app</text><text x="850" y="138" font-size="15" font-weight="400">monta tudo</text>
+    </g>
+    <g stroke="currentColor" stroke-width="3" fill="none"><line x1="365" y1="115" x2="290" y2="115"/><polyline points="302,107 290,115 302,123"/><line x1="715" y1="115" x2="640" y2="115"/><polyline points="652,107 640,115 652,123"/></g>
+    <g font-size="16" fill="currentColor" text-anchor="middle"><text x="327" y="100">usa</text><text x="677" y="100">usa</text>
+      <text x="500" y="225" fill="#c0392b" font-weight="700">nunca ao contrário: a base não importa de features; features não importa de app</text></g>
+  </svg>
+  <p class="doc">Bulletproof React, Project Structure: <b>github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md</b></p>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <span class="ex-time">Faça comigo · passo 3 de 5</span>
+  <h2>O atalho @/ nas importações</h2>
+  <div class="two" style="grid-template-columns:auto auto;gap:20px">
+    <div class="col"><pre class="code xxs" style="font-size:12.5px;line-height:1.26;padding:10px 14px" data-src="atalho1" data-lang="ts"></pre></div>
+    <div class="col"><pre class="code xxs" style="font-size:12.5px;line-height:1.26;padding:10px 14px" data-src="atalho2" data-lang="ts"></pre></div>
+  </div>
+  <p class="pq"><b>Por quê:</b> <code>../../../components/ui/card</code> quebra quando o arquivo muda de pasta; <code>@/components/ui/card</code>, não. <b>Custo:</b> configurar em dois lugares, o TypeScript e o Vite.</p>
+  <p class="doc">Vite, resolve.tsconfigPaths: <b>vite.dev/config/shared-options</b></p>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <span class="ex-time">Decisão · registro 0003</span>
+  <h2>Regras na máquina: Oxlint</h2>
+  <div class="decisao">
+    <div class="d-l">Problema</div><div>Regra combinada de boca (camadas, if com chaves) não sobrevive à chegada de gente nova.</div>
+    <div class="d-l">Opções</div><div><ul><li>ESLint: o mais adotado, com o maior número de plugins</li><li>Biome: lint e formatação numa ferramenta só</li><li>Oxlint: do projeto Oxc, já vem no modelo do Vite</li></ul></div>
+    <div class="d-l">Escolha</div><div class="d-esc">Oxlint, com curly e as regras de camada no .oxlintrc.json</div>
+    <div class="d-l">Por quê</div><div>Muito rápido, roda em todo commit sem atrasar; usa os mesmos nomes de regra do ESLint</div>
+    <div class="d-l">Custo</div><div>Menos plugins que o ESLint; uma regra que ele não tenha exigiria o ESLint ao lado</div>
+  </div>
+  <p class="doc">Oxlint: <b>oxc.rs/docs/guide/usage/linter</b></p>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <span class="ex-time">Preveja e confira</span>
+  <h2>Um arquivo da base importa uma feature</h2>
+  <pre class="code xs" data-src="violacao" data-lang="ts"></pre>
+  <p class="chat">No chat: hoje, o <b>npm run lint</b> reclama ou deixa passar?</p>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <span class="ex-time">Faça comigo · passo 4 de 5</span>
+  <h2>As regras viram lint: .oxlintrc.json</h2>
+  <div class="two" style="grid-template-columns:auto auto;gap:20px">
+    <div class="col"><pre class="code xxs" style="font-size:11px;line-height:1.24;padding:10px 12px" data-src="regras" data-lang="json"></pre></div>
+    <div class="col"><pre class="code xxs" style="font-size:11px;line-height:1.24;padding:10px 12px" data-src="regras2" data-lang="json"></pre></div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <span class="ex-time">Faça comigo · passo 5 de 5</span>
+  <h2>O primeiro registro, escrito por nós</h2>
+  <div class="two" style="grid-template-columns:1.5fr 1fr;gap:22px">
+    <div class="col" style="min-width:0"><pre class="code xxs" style="font-size:12.5px;line-height:1.22;padding:8px 12px;white-space:pre-wrap" data-src="adr1" data-lang="txt"></pre></div>
+    <div class="col" style="min-width:0"><pre class="code xxs" style="font-size:13.5px;line-height:1.36;padding:10px 14px" data-src="adrCopiar" data-lang="txt"></pre></div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide break">
+  <h1>Intervalo</h1>
+  <p class="lead">Voltamos às 10h25.</p>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <span class="ex-time">Decisão · registro 0004</span>
+  <h2>O estilo: Tailwind</h2>
+  <div class="decisao">
+    <div class="d-l">Problema</div><div>Estilo consistente em muitas telas e pessoas, sem CSS morto e sem disputa de nome de classe.</div>
+    <div class="d-l">Opções</div><div><ul><li>CSS próprio, global ou em módulos</li><li>CSS dentro do JavaScript, como styled-components</li><li>Tailwind: classes utilitárias, cada uma faz uma coisa</li></ul></div>
+    <div class="d-l">Escolha</div><div class="d-esc">Tailwind 4, com o plugin do Vite</div>
+    <div class="d-l">Por quê</div><div>É a base do shadcn; os tokens do tema viram classes (bg-primary); o build gera só o CSS usado</div>
+    <div class="d-l">Custo</div><div>JSX com muitas classes, e os nomes para aprender; classe demais é sinal de dividir o componente</div>
+  </div>
+  <p class="doc">Tailwind CSS, Styling with utility classes: <b>tailwindcss.com/docs/styling-with-utility-classes</b></p>
+</section>
+
+<!-- 17 -->
+<section class="slide">
+  <span class="ex-time">Faça comigo · passo 1 de 4</span>
+  <h2>O Tailwind: estilo direto no componente</h2>
+  <div class="two" style="grid-template-columns:auto auto;gap:20px">
+    <div class="col"><pre class="code xxs" style="font-size:13px;line-height:1.28;padding:12px 16px" data-src="tw1" data-lang="txt"></pre></div>
+    <div class="col"><pre class="code xxs" style="font-size:13px;line-height:1.28;padding:12px 16px" data-src="tw2" data-lang="tsx"></pre></div>
+  </div>
+  <p class="doc">Tailwind CSS, Installing with Vite: <b>tailwindcss.com/docs/installation/using-vite</b></p>
+</section>
+
+<!-- 18 -->
+<section class="slide">
+  <span class="ex-time">Decisão · registro 0005</span>
+  <h2>Componentes: shadcn com Base UI</h2>
+  <div class="decisao">
+    <div class="d-l">Problema</div><div>Menu, gaveta, cartão e botão acessíveis (teclado, foco, leitor de tela), com a nossa marca.</div>
+    <div class="d-l">Opções</div><div><ul><li>Biblioteca como dependência: MUI, Ant Design</li><li>Escrever do zero</li><li>shadcn: o código é copiado para o projeto, sobre primitivos acessíveis</li></ul></div>
+    <div class="d-l">Escolha</div><div class="d-esc">shadcn com Base UI e o estilo Nova, em src/components/ui</div>
+    <div class="d-l">Por quê</div><div>O código é nosso: ler, mudar, revisar; o comportamento difícil vem da Base UI; visual em Tailwind e tokens</div>
+    <div class="d-l">Custo</div><div>Versão nova não chega com npm update: rodamos o add de novo e revisamos a diferença</div>
+  </div>
+  <p class="doc">shadcn/ui: <b>ui.shadcn.com/docs</b> · Base UI: <b>base-ui.com</b></p>
+</section>
+
+<!-- 19 -->
+<section class="slide">
+  <span class="ex-time">Faça comigo · passo 2 de 4</span>
+  <h2>shadcn init e shadcn add</h2>
+  <pre class="code xxs" style="font-size:13.5px;line-height:1.28" data-src="shadcnCmd" data-lang="txt"></pre>
+</section>
+
+<!-- 20 -->
+<section class="slide">
+  <span class="ex-time">Faça comigo · passo 3 de 4</span>
+  <h2>Arquivo novo: app/Layout.tsx (1 de 2), e o App</h2>
+  <div class="two" style="grid-template-columns:auto auto;gap:20px">
+    <div class="col"><pre class="code xxs" style="font-size:12.5px;line-height:1.24;padding:10px 14px" data-src="layout1" data-lang="tsx"></pre></div>
+    <div class="col"><pre class="code xxs" style="font-size:12.5px;line-height:1.24;padding:10px 14px" data-src="appTooltip" data-lang="tsx"></pre></div>
+  </div>
+</section>
+
+<!-- 21 -->
+<section class="slide">
+  <span class="ex-time">Faça comigo · passo 3 de 4</span>
+  <h2>app/Layout.tsx (2 de 2): o menu e a área de conteúdo</h2>
+  <div class="two" style="grid-template-columns:auto auto;gap:20px">
+    <div class="col"><pre class="code xxs" style="font-size:12px;line-height:1.2;padding:10px 14px" data-src="layout2" data-lang="tsx"></pre></div>
+    <div class="col"><pre class="code xxs" style="font-size:12px;line-height:1.2;padding:10px 14px" data-src="layout3" data-lang="tsx"></pre></div>
+  </div>
+</section>
+
+<!-- 22 -->
+<section class="slide">
+  <span class="ex-time">Faça comigo · passo 4 de 4</span>
+  <h2>O tema: a cor da marca em dois tokens</h2>
+  <pre class="code xs" data-src="tema" data-lang="css"></pre>
+</section>
+
+<!-- 23 -->
+<section class="slide">
+  <span class="ex-time">Faça comigo · copie</span>
+  <h2>A página de início com três cartões</h2>
+  <pre class="code xs" style="font-size:13.5px" data-src="paginaCartoes" data-lang="tsx"></pre>
+</section>
+
+<!-- 24 -->
+<section class="slide">
+  <span class="ex-time">Agora é com você · 8 minutos</span>
+  <h2>O CartaoIndicador, com o Card do shadcn</h2>
+  <pre class="code xxs" style="font-size:13px;line-height:1.3" data-src="exCartao" data-lang="txt"></pre>
+</section>
+
+<!-- 25 -->
+<section class="slide">
+  <h2>Uma solução</h2>
+  <pre class="code xs" style="font-size:12.5px;line-height:1.24" data-src="solCartao" data-lang="tsx"></pre>
+</section>
+
+<!-- 26 -->
+<section class="slide">
+  <span class="ex-time">Decisão · registro 0006</span>
+  <h2>A porta do commit</h2>
+  <div class="decisao">
+    <div class="d-l">Problema</div><div>Estilo discutido na revisão; regra quebrada descoberta tarde, longe de quem escreveu.</div>
+    <div class="d-l">Opções</div><div><ul><li>Confiar na revisão de código</li><li>Conferir só no pipeline do servidor</li><li>Conferir antes de cada commit, e repetir no pipeline</li></ul></div>
+    <div class="d-l">Escolha</div><div class="d-esc">Prettier e lint antes de cada commit (husky, lint-staged); o pipeline repete</div>
+    <div class="d-l">Por quê</div><div>O erro aparece em segundos, para quem escreveu; confere só os arquivos do commit</div>
+    <div class="d-l">Custo</div><div>Commit alguns segundos mais lento; dá para pular com --no-verify, por isso o pipeline repete</div>
+  </div>
+  <p class="doc"><b>prettier.io/docs</b> · <b>typicode.github.io/husky</b> · <b>github.com/lint-staged/lint-staged</b></p>
+</section>
+
+<!-- 27 -->
+<section class="slide">
+  <span class="ex-time">Demonstração · na minha tela</span>
+  <h2>A porta do commit: Prettier, husky e lint-staged</h2>
+  <div class="two" style="grid-template-columns:auto auto;gap:20px">
+    <div class="col"><pre class="code xxs" style="font-size:12px;line-height:1.22;padding:10px 14px" data-src="portaCmd" data-lang="txt"></pre></div>
+    <div class="col"><pre class="code xxs" style="font-size:12px;line-height:1.22;padding:10px 14px" data-src="portaPkg" data-lang="txt"></pre></div>
+  </div>
+</section>
+
+<!-- 28 -->
+<section class="slide">
+  <span class="ex-time">Preveja e confira</span>
+  <h2>Dois commits para a porta</h2>
+  <pre class="code xs" style="font-size:15px;line-height:1.38" data-src="doisCommits" data-lang="txt"></pre>
+  <p class="chat">No chat: o que acontece com cada um? E, no B, qual regra barrou?</p>
+</section>
+
+<!-- 29 -->
+<section class="slide">
+  <h2>A definição de pronto</h2>
+  <pre class="code xs" style="font-size:19px;line-height:1.6" data-src="pronto" data-lang="txt"></pre>
+  <p class="chat">No chat: quais desses itens a máquina confere sozinha?</p>
+</section>
+
+<!-- 30 -->
+<section class="slide">
+  <h2>A base que uma fábrica entrega</h2>
+  <pre class="code xs" data-src="resumoDia" data-lang="txt"></pre>
+</section>
+
+<!-- 31 -->
+<section class="slide">
+  <h2>Termômetro</h2>
+  <p class="lead">Reaja a cada mensagem no chat: 👍 consigo fazer sozinho · 😮 preciso rever</p>
+  <ul class="check">
+    <li>Organizar o projeto em app, features e base, com as regras no lint</li>
+    <li>Explicar uma escolha com Problema, Opções, Escolha, Por quê e Custo</li>
+    <li>Montar a interface com shadcn e Tailwind</li>
+  </ul>
+</section>
+
+<!-- 32 -->
+<section class="slide">
+  <h2>Amanhã, e um desafio opcional</h2>
+  <div class="two">
+    <div class="col rule-top" style="border-color:var(--cobalt)"><h3>Quinta, 10/12</h3><p>IA no desenvolvimento. Depois, no app: a porta do commit (copiar o ponto), a API com OpenAPI, o login de verdade e as rotas por perfil.</p></div>
+    <div class="col rule-top"><h3>Desafio opcional</h3><p>O modo escuro: o BotaoTema no cabeçalho, seguindo o CONVENCOES.md. A resposta vem no material de amanhã.</p></div>
+  </div>
+</section>
+
+<!-- 33 -->
+<section class="slide cover">
+  <div class="bar"></div>
+  <p class="kicker">Encontro 24 de 26 · etapa 6</p>
+  <h1>Até amanhã</h1>
+  <p class="date">Quinta-feira, 10 de dezembro: IA no desenvolvimento, e o login do app</p>
+</section>
+
+</div></div>
+
+<div class="ctrl">
+  <button type="button" id="prev" aria-label="Slide anterior">Anterior</button>
+  <button type="button" id="next" aria-label="Próximo slide">Próximo</button>
+  <button type="button" id="full">Tela cheia</button>
+</div>
+
+<script type="text/plain" id="contrato">Cliente     concessionária de saneamento
+            (fictícia)
+Produto     App das Equipes de Campo
+Quem usa    técnico: vê e atualiza as
+            ordens da equipe
+            supervisor: vê todas as equipes
+
+quarta      a base: decisões, estrutura,
+            convenções, interface
+quinta      a API com OpenAPI, o login,
+            as rotas por perfil
+sexta       as ordens com a API,
+            testes, build</script>
+<script type="text/plain" id="mapaCurso">o que vocês já fizeram          onde aparece no app                     quando
+componentes, props, children    o Layout e o CartaoIndicador            hoje
+TypeScript                      as props tipadas; os tipos da API        hoje e quinta
+hooks                           o menu lateral; a sessão do usuário      hoje e quinta
+React Router                    as rotas por perfil                      quinta
+React Hook Form + Zod           o formulário de login                    quinta
+TanStack Query                  as ordens da equipe                      sexta
+Vitest, Testing Library, MSW    os testes das ordens                     sexta
+lazy, Suspense, build           o carregamento e a entrega               sexta</script>
+<script type="text/plain" id="fabrica">estrutura              cada arquivo num lugar óbvio          app · features · base
+convenções             todos escrevem do mesmo jeito         CONVENCOES.md
+decisões registradas   o porquê de cada escolha              docs/decisoes
+qualidade automática   a máquina confere, não a memória      lint · porta do commit
+definição de pronto    quando uma tarefa acaba de verdade    CONVENCOES.md
+
+cada decisão de hoje:  Problema · Opções · Escolha · Por quê · Custo</script>
+<script type="text/plain" id="criar">cd C:\projetos            (ou a pasta onde vocês guardam projetos)
+npm create vite@latest equipes-campo -- --template react-ts
+
+  Which linter to use?                 Oxlint
+  Add Vite DevTools?                   No
+  Install with npm and start now?      No
+
+cd equipes-campo
+npm install
+code .
+git init
+git add .
+git commit -m "chore: projeto criado com o Vite"</script>
+<script type="text/plain" id="estrutura1">apague: src/App.tsx · src/App.css · src/index.css
+        a pasta src/assets · public/icons.svg
+
+// src/main.tsx (o arquivo inteiro)
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { App } from "./app/App";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
+
+// index.html: duas linhas trocadas
+<html lang="pt-BR">
+    <title>Equipes de Campo</title></script>
+<script type="text/plain" id="estrutura2">// arquivo novo: src/app/App.tsx
+import { PaginaInicio } from "../features/inicio";
+
+export function App() {
+  return <PaginaInicio />;
+}
+
+// arquivo novo: src/features/inicio/PaginaInicio.tsx
+export function PaginaInicio() {
+  return (
+    <section>
+      <h1>Bom dia, equipe</h1>
+      <p>Acompanhe as ordens de serviço da sua equipe.</p>
+    </section>
+  );
+}
+
+// arquivo novo: src/features/inicio/index.ts
+export { PaginaInicio } from "./PaginaInicio";</script>
+<script type="text/plain" id="atalho1">// tsconfig.json (o arquivo inteiro)
+{
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }],
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }
+}
+
+// tsconfig.app.json: no fim do compilerOptions
+    "noFallthroughCasesInSwitch": true,
+
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },</script>
+<script type="text/plain" id="atalho2">// vite.config.ts (o arquivo inteiro)
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    tsconfigPaths: true,
+  },
+});
+
+// src/main.tsx: troque o import do App
+import { App } from "@/app/App";
+
+// src/app/App.tsx: troque o import da página
+import { PaginaInicio } from "@/features/inicio";</script>
+<script type="text/plain" id="violacao">// src/components/teste.ts
+import { PaginaInicio } from "@/features/inicio";
+
+export const pagina = PaginaInicio;</script>
+<script type="text/plain" id="regras">// .oxlintrc.json (o arquivo inteiro, coluna 1 de 2)
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "curly": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/components/**", "src/hooks/**", "src/lib/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/features/**", "@/app/**"],
+                "message": "components, hooks e lib são a base: não importam de features nem de app."
+              }
+            ]
+          }
+        ]
+      }
+    },</script>
+<script type="text/plain" id="regras2">// (coluna 2 de 2)
+    {
+      "files": ["src/features/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/app/**"],
+                "message": "uma feature não importa de app."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}</script>
+<script type="text/plain" id="adr1">// arquivo novo: docs/decisoes/0001-pastas-por-funcionalidade.md
+# 0001. Pastas por funcionalidade
+
+Situação: aceita, 09/12/2026
+
+## Problema
+
+Com dezenas de telas, cada arquivo precisa de um lugar óbvio, e quem chega precisa achá-lo sem perguntar.
+
+## Opções
+
+- Por tipo: components, hooks e pages, com todos os assuntos misturados.
+- Por funcionalidade: uma pasta por assunto do negócio, e uma base compartilhada.
+
+## Escolha
+
+Por funcionalidade: `src/app`, `src/features` e a base `src/components`, `src/hooks` e `src/lib`. A importação vai num sentido só: base, depois features, depois app.
+
+## Por quê
+
+O que muda junto fica junto, e cada feature só se expõe pelo seu `index.ts`.
+
+## Custo
+
+Decidir quando algo sai de uma feature e vai para a base: quando duas features precisarem dele.</script>
+<script type="text/plain" id="adrCopiar">copie do ponto 4-decisoes:
+
+para docs/decisoes
+  0002-vite-react-typescript.md
+  0003-oxlint-regras-no-lint.md
+  0004-tailwind.md
+  0005-shadcn-base-ui.md
+  0006-porta-do-commit.md
+
+para a raiz do projeto
+  CONVENCOES.md   nomes, código, Git
+                  e a definição de pronto
+  README.md       substitui o do Vite
+
+git add .
+git commit -m "docs: decisões e convenções"</script>
+<script type="text/plain" id="tw1">npm i -D tailwindcss @tailwindcss/vite
+
+// vite.config.ts: o import no topo
+import tailwindcss from "@tailwindcss/vite";
+// e TROQUE a linha plugins por esta
+  plugins: [react(), tailwindcss()],
+
+/* arquivo novo: src/index.css */
+@import "tailwindcss";
+
+// src/main.tsx: logo abaixo do import do App
+import "@/index.css";</script>
+<script type="text/plain" id="tw2">// src/features/inicio/PaginaInicio.tsx (inteiro)
+export function PaginaInicio() {
+  return (
+    <section className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Bom dia, equipe</h1>
+        <p className="text-neutral-500">Acompanhe as ordens de serviço da sua equipe.</p>
+      </div>
+    </section>
+  );
+}</script>
+<script type="text/plain" id="shadcnCmd">npx shadcn@latest init
+  Select a component library            Base UI (Recommended)
+  Which preset would you like to use?   Nova
+
+npx shadcn@latest add sidebar card button
+  ✔ Created 8 files:
+    src/components/ui/card.tsx         src/components/ui/sheet.tsx
+    src/components/ui/input.tsx        src/components/ui/sidebar.tsx
+    src/components/ui/separator.tsx    src/components/ui/skeleton.tsx
+    src/components/ui/tooltip.tsx      src/hooks/use-mobile.ts
+
+o que o init criou ou mudou:
+  components.json        onde os componentes moram
+  src/index.css          o tema: tokens em variáveis CSS
+  src/lib/utils.ts       a função cn, que junta classes
+  src/components/ui/button.tsx
+  package.json           Base UI, ícones Lucide, fonte Geist e outros</script>
+<script type="text/plain" id="layout1">// arquivo novo: src/app/Layout.tsx (começo)
+import { ClipboardList, House, LogIn } from "lucide-react";
+import type { ReactNode } from "react";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+
+type LayoutProps = {
+  children: ReactNode;
+};
+</script>
+<script type="text/plain" id="appTooltip">// src/app/App.tsx (o arquivo inteiro)
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { PaginaInicio } from "@/features/inicio";
+import { Layout } from "./Layout";
+
+export function App() {
+  return (
+    <TooltipProvider>
+      <Layout>
+        <PaginaInicio />
+      </Layout>
+    </TooltipProvider>
+  );
+}</script>
+<script type="text/plain" id="layout2">export function Layout({ children }: LayoutProps) {
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <span className="px-2 py-1 text-lg font-semibold text-sidebar-primary">
+            Equipes de Campo
+          </span>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Menu</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton isActive>
+                    <House />
+                    Início
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton disabled>
+                    <ClipboardList />
+                    Ordens da equipe
+                  </SidebarMenuButton></script>
+<script type="text/plain" id="layout3">                  <SidebarMenuBadge>sexta</SidebarMenuBadge>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton disabled>
+                    <LogIn />
+                    Entrar
+                  </SidebarMenuButton>
+                  <SidebarMenuBadge>quinta</SidebarMenuBadge>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex h-14 items-center gap-2 border-b px-4">
+          <SidebarTrigger />
+          <span className="text-sm text-muted-foreground">Início</span>
+        </header>
+        <div className="p-6">{children}</div>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}</script>
+<script type="text/plain" id="tema">/* src/index.css, dentro do :root */
+
+/* antes */
+    --primary: oklch(0.205 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+
+/* depois */
+    --primary: oklch(0.48 0.13 245);
+    --sidebar-primary: oklch(0.48 0.13 245);</script>
+<script type="text/plain" id="paginaCartoes">// src/features/inicio/PaginaInicio.tsx (o arquivo inteiro)
+import { CartaoIndicador } from "@/components/CartaoIndicador";
+
+export function PaginaInicio() {
+  return (
+    <section className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Bom dia, equipe</h1>
+        <p className="text-muted-foreground">Acompanhe as ordens de serviço da sua equipe.</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <CartaoIndicador titulo="Programadas" valor={12} tom="marca" />
+        <CartaoIndicador titulo="Em execução" valor={5} tom="alerta" />
+        <CartaoIndicador titulo="Impedidas" valor={2} tom="perigo" />
+      </div>
+    </section>
+  );
+}</script>
+<script type="text/plain" id="exCartao">Arquivo novo: src/components/CartaoIndicador.tsx
+
+props        titulo (texto), valor (número), tom: "marca" | "alerta" | "perigo"
+imports      Card, CardDescription, CardHeader, CardTitle de "@/components/ui/card"
+             cn de "@/lib/utils"
+o cartão     <Card> com a borda de cima grossa: border-t-4
+             dentro, um <CardHeader> com:
+               <CardDescription> com o título
+               <CardTitle> com o valor, grande: text-3xl font-bold
+a cor        marca  → border-t-primary
+             alerta → border-t-amber-500
+             perigo → border-t-destructive
+convenções   export function, nome do arquivo = nome do componente
+
+No chat: mande "3" quando os três cartões tiverem a borda colorida</script>
+<script type="text/plain" id="solCartao">// src/components/CartaoIndicador.tsx
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+
+type CartaoIndicadorProps = {
+  titulo: string;
+  valor: number;
+  tom: "marca" | "alerta" | "perigo";
+};
+
+const bordasTom = {
+  marca: "border-t-primary",
+  alerta: "border-t-amber-500",
+  perigo: "border-t-destructive",
+};
+
+export function CartaoIndicador({ titulo, valor, tom }: CartaoIndicadorProps) {
+  return (
+    <Card className={cn("border-t-4", bordasTom[tom])}>
+      <CardHeader>
+        <CardDescription>{titulo}</CardDescription>
+        <CardTitle className="text-3xl font-bold">{valor}</CardTitle>
+      </CardHeader>
+    </Card>
+  );
+}</script>
+<script type="text/plain" id="portaCmd">npm i -D prettier prettier-plugin-tailwindcss husky lint-staged
+npx husky init
+
+.husky/pre-commit (troque o conteúdo por)
+npx lint-staged
+
+.prettierrc (arquivo novo, na raiz)
+{
+  "printWidth": 100,
+  "plugins": ["prettier-plugin-tailwindcss"],
+  "tailwindStylesheet": "./src/index.css"
+}
+
+.gitattributes (arquivo novo, na raiz)
+* text=auto eol=lf
+
+npm run formatar</script>
+<script type="text/plain" id="portaPkg">// package.json
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "formatar": "prettier --write .",
+    "preview": "vite preview",
+    "prepare": "husky"
+  },
+
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "oxlint",
+      "prettier --write"
+    ],
+    "*.{css,json,md,html}": "prettier --write"
+  }</script>
+<script type="text/plain" id="doisCommits">git add .
+git commit -m "feat: interface com shadcn e porta do commit"
+
+A. arquivo novo: src/lib/saudacao.ts, bagunçado de propósito
+export   const   saudacao=(nome:string)=>{return  `Bom dia, ${nome}`}
+git add .
+git commit -m "feat: saudação"
+
+B. arquivo novo: src/lib/sinal.ts
+export function sinal(n: number) {
+  if (n > 0) return 1;
+  return 0;
+}
+git add .
+git commit -m "feat: sinal"</script>
+<script type="text/plain" id="pronto">Uma tarefa está pronta quando:
+
+  ☐ npm run lint passa sem erros
+  ☐ o código está formatado
+  ☐ npm run build passa
+  ☐ os testes da funcionalidade passam
+  ☐ a tela funciona no celular e pelo teclado
+  ☐ outra pessoa revisou</script>
+<script type="text/plain" id="resumoDia">npm create vite        o ponto de partida: React, TypeScript, Oxlint
+app · features · base  cada coisa no seu lugar; importação num sentido só
+@/                     importação que não quebra quando o arquivo muda de pasta
+.oxlintrc.json         a arquitetura e o if com chaves, conferidos pela máquina
+docs/decisoes          o porquê de cada escolha, com o custo, no repositório
+CONVENCOES.md          o jeito da equipe e a definição de pronto
+Tailwind · shadcn      componentes acessíveis, nossos, com tema em tokens
+a porta do commit      formata e recusa antes de entrar (vocês copiam na quinta)</script>
+<script>
+function hltsx(src){
+  const esc=(t)=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const re=/(\/\/[^\n]*|\{\/\*[\s\S]*?\*\/\})|("[^"\n]*"|`[^`]*`|'[^'\n]*')|(&lt;\/?)([A-Za-z][\w.]*)|\b(import|export|from|function|return|const|let|type|default|async|await|try|catch|if|throw|new|true|false)\b|([a-zA-Z][\w-]*)(?==)|(=&gt;)/g;
+  return esc(src).replace(re,(m,c,s,lt,tag,k,at,ar)=>{
+    if(c) return '<span class="c">'+c+'</span>';
+    if(s) return '<span class="s">'+s+'</span>';
+    if(tag) return lt+'<span class="tg">'+tag+'</span>';
+    if(k) return '<span class="k">'+k+'</span>';
+    if(at) return '<span class="at">'+at+'</span>';
+    return '<span class="k">'+ar+'</span>';
+  });
+}
+
+function hl(src){
+  let s=src.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  s=s.replace(/ ([a-zA-Z-]+)(=)("[^"]*")/g,' <span class="a">$1</span>$2<span class="s">$3</span>');
+  s=s.replace(/(&lt;\/?)([a-zA-Z][a-zA-Z0-9]*)/g,'$1<span class="t">$2</span>');
+  s=s.replace(/(&lt;!--[\s\S]*?--&gt;)/g,'<span class="c">$1</span>');
+  return s;
+}
+document.querySelectorAll("pre.code[data-src]").forEach(p=>{
+  const src=document.getElementById(p.dataset.src);
+  if(src){const t=src.textContent.replace(/^\n/,"").split("<\\/script>").join("<"+"/script>");p.innerHTML=p.dataset.lang==="tsx"?hltsx(t):hl(t);}
+});
+
+const slides=[...document.querySelectorAll(".slide")];
+const total=slides.length;
+slides.forEach((s,i)=>{
+  const n=document.createElement("div");n.className="num";
+  n.innerHTML="<b>"+(i+1)+"</b> / "+total;s.appendChild(n);
+  if(!s.classList.contains("cover")){
+    const c=document.createElement("div");c.className="course";c.textContent="Encontro 24, um app do zero";s.appendChild(c);
+  }
+});
+let cur=0;
+function show(i){
+  cur=Math.max(0,Math.min(total-1,i));
+  slides.forEach((s,k)=>s.classList.toggle("on",k===cur));
+  document.getElementById("progress").style.width=((cur+1)/total*100)+"%";
+  if(location.hash!=="#"+(cur+1)) history.replaceState(null,"","#"+(cur+1));
+}
+function fromHash(){const n=parseInt(location.hash.slice(1),10);show(isNaN(n)?0:n-1);}
+window.addEventListener("hashchange",fromHash);
+document.addEventListener("keydown",e=>{
+  if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();show(cur+1);}
+  else if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();show(cur-1);}
+  else if(e.key==="Home")show(0);
+  else if(e.key==="End")show(total-1);
+  else if(e.key==="f"||e.key==="F")toggleFull();
+});
+document.getElementById("next").onclick=()=>show(cur+1);
+document.getElementById("prev").onclick=()=>show(cur-1);
+function toggleFull(){
+  try{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }catch(e){}
+}
+document.getElementById("full").onclick=toggleFull;
+function fit(){
+  const s=Math.min(window.innerWidth/1280,window.innerHeight/720);
+  document.getElementById("stage").style.transform="scale("+s+")";
+}
+window.addEventListener("resize",fit);fit();fromHash();
+</script>
+<script>/* Miniatura: ?embed mostra só o slide, sem controles (usado pelo guia do instrutor). */
+(function () {
+  if (!new URLSearchParams(location.search).has("embed")) return;
+  document.body.classList.add("embed");
+  const palco = document.getElementById("stage");
+  palco.style.position = "absolute"; palco.style.left = "50%"; palco.style.top = "50%";
+  const ajustar = () => {
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    palco.style.transform = "translate(-50%, -50%) scale(" + s + ")";
+  };
+  fit = ajustar;
+  window.addEventListener("resize", ajustar);
+  ajustar();
+})();
+</script>
+</body>
+</html>

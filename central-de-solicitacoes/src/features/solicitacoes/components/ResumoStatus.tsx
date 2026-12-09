@@ -10,9 +10,11 @@ export function ResumoStatus() {
   if (resumo.isPending) {
     return <p>Carregando o resumo…</p>;
   }
+
   if (resumo.isError) {
     return <p>Não foi possível carregar o resumo.</p>;
   }
+
   return (
     <ul className="resumo">
       {Object.values(Status).map((status) => (

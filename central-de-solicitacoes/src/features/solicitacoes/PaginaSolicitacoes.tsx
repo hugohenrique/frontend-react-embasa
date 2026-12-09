@@ -17,6 +17,7 @@ import type { ErrosCampos } from "./api";
 import { ehUrgente } from "./regras";
 import type { Filtros } from "./regras";
 import type { NovaSolicitacao } from "./tipos";
+import { useValorAtrasado } from "../../shared/hooks/useValorAtrasado";
 
 const FILTROS_INICIAIS: Filtros = { prioridade: "todas", busca: "" };
 
@@ -29,7 +30,9 @@ export function PaginaSolicitacoes() {
   const selecionada = numero ?? null;
   const navigate = useNavigate();
 
-  const consulta = { ...filtros, pagina };
+  const buscaAtrasada = useValorAtrasado(filtros.busca, 400);
+  const consulta = { ...filtros, busca: buscaAtrasada, pagina };
+
   const clienteConsultas = useQueryClient();
   const solicitacoes = useQuery({
     queryKey: ["solicitacoes", consulta],

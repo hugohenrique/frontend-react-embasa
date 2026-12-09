@@ -2,7 +2,7 @@ import { esquemaSolicitacaoDetalhada, esquemaSolicitacoesPaginadas } from "./esq
 import type { Filtros } from "./regras";
 import type { NovaSolicitacao, Solicitacao, SolicitacaoDetalhada, Status } from "./tipos";
 
-const ENDERECO = "/api/solicitacoes";
+const ENDERECO = `${import.meta.env.VITE_API_URL}/solicitacoes`;
 
 export const POR_PAGINA = 20;
 
@@ -43,7 +43,6 @@ export async function listarSolicitacoes(consulta: Consulta): Promise<Solicitaco
   if (!resposta.ok) {
     throw new Error(`A API respondeu ${resposta.status} ao listar as solicitações.`);
   }
-
   return esquemaSolicitacoesPaginadas.parse(await resposta.json());
 }
 
@@ -100,7 +99,7 @@ export async function mudarStatus(
 export type ResumoStatus = Record<Status, number>;
 
 export async function buscarResumo(): Promise<ResumoStatus> {
-  const resposta = await fetch("/api/resumo");
+  const resposta = await fetch(`${import.meta.env.VITE_API_URL}/resumo`);
   if (!resposta.ok) {
     throw new Error(`A API respondeu ${resposta.status} ao buscar o resumo.`);
   }
