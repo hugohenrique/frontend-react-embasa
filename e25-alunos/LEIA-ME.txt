@@ -1,0 +1,39 @@
+ENCONTRO 25 · App das Equipes de Campo
+
+Hoje são dois projetos, cada um numa pasta e num terminal:
+
+  api-equipes-campo/           a API (fictícia), com contrato OpenAPI
+  pontos-de-controle/0-inicio  o app; copie e renomeie para equipes-campo
+
+COMO COMEÇAR
+Terminal 1, dentro de api-equipes-campo:
+  npm install
+  npm run api
+  (precisa do Node 22.18 ou mais novo; o aviso sobre SQLite é normal)
+
+Terminal 2, dentro de equipes-campo:
+  git init          (antes do npm install: liga a porta do commit)
+  npm install
+  git add .
+  git commit -m "chore: ponto de partida do encontro 25"
+  npm run dev
+
+Usuários fictícios, senha de todos: campo2026
+  ana.ribeiro (técnica) · bruno.matos (técnico) · paula.teixeira (técnica)
+  carla.nunes (supervisora) · diego.prado (gestor)
+
+PONTOS DE CONTROLE
+  0-inicio          estrutura FSD, visual novo, porta do commit (slide 3)
+  1-claude-md       o CLAUDE.md (slide 11)
+  2-entidade-ordem  os componentes da entidade ordem (slide 15)
+  3-cliente-api     o proxy do Vite e o cliente da API (slides 22 e 23)
+  4-sessao          a sessão: contexto e provedor (slides 24 e 25)
+  5-entrar          o login, a rota protegida e o Sair (slides 26 a 28)
+  6-permissao       o Despacho só para quem pode atribuir (slides 30 a 32)
+
+Se você se perdeu: copie as pastas indicadas no slide, do ponto do passo,
+para o seu equipes-campo, e rode npm install se o package.json mudou.
+
+Atenção: pastas e arquivos que começam com ponto (.husky, .oxlintrc.json,
+.prettierrc, .gitattributes) podem ficar escondidos no Explorer do Windows.
+No VS Code eles aparecem normalmente.
