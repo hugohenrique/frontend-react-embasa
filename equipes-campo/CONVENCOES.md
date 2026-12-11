@@ -2,18 +2,28 @@
 
 ## Nomes
 
-- Em português, sem conectivos: `PaginaInicio`, `CartaoIndicador`, `bordasTom`.
+- Em português, sem conectivos: `PaginaInicio`, `SeloSituacao`, `nomesSituacao`.
 - Componente em PascalCase, um por arquivo, com o nome do arquivo igual ao do componente.
 - Hook começa com `use`.
-- Os arquivos que o shadcn gera em `src/components/ui` e `src/hooks` seguem o padrão dele, como `button.tsx` e `use-mobile.ts`, com vários componentes por arquivo, e não são reorganizados.
+- Pastas de slice em minúsculas com hífen: `layout-principal`, `autenticacao`.
+- Os arquivos que o shadcn gera em `src/shared/ui` e `src/shared/lib/hooks` seguem o padrão dele, como `button.tsx` e `use-mobile.ts`, com vários componentes por arquivo, e não são reorganizados.
+
+## Estrutura (Feature-Sliced Design, registro 0007)
+
+- Camadas, de cima para baixo: `app`, `pages`, `widgets`, `features`, `entities`, `shared`. Uma camada só importa das que estão abaixo.
+- Cada slice (`pages/inicio`, `entities/ordem`) tem segmentos: `ui` (componentes), `model` (estado e tipos), `api` (chamadas), `lib` (funções puras).
+- Um slice se expõe só pelo seu `index.ts`. Dentro do slice, importação relativa (`./ui/...`); de fora, `@/camada/slice`.
+- Um slice não importa outro slice da mesma camada.
 
 ## Código
 
-- Quando um arquivo exporta algo, a exportação é nomeada (`export default function`, `export const`, `export {}`)
-- Cada feature se expõe só pelo seu `index.ts`.
-- Importação de fora da própria pasta usa `@/`.
+- Componente: `export default function NomeDoComponente`, e quem importa usa o mesmo nome do componente.
+- Hooks, funções, constantes e tipos: exportação nomeada (`export function`, `export const`, `export type`).
+- Os arquivos gerados pelo shadcn mantêm as exportações nomeadas dele.
+- O `index.ts` reexporta com nome: `export { default as PaginaInicio } from "./ui/PaginaInicio";`.
+- Importação de fora do próprio slice usa `@/`.
 - `if` sempre com chaves.
-- Cor vem dos tokens do tema, como `bg-primary` e `text-muted-foreground`. Uma cor fora do tema é exceção e é discutida na revisão.
+- Cor vem dos tokens do tema, como `bg-primary`, `bg-sinal` e `text-muted-foreground`, nunca de um valor solto (`bg-amber-500`, `#fff`). Falta uma cor? Crie o token (registro 0008).
 
 ## Git
 

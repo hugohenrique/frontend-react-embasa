@@ -1,6 +1,6 @@
 # 0001. Pastas por funcionalidade
 
-Situação: aceita, 09/12/2026
+Situação: substituída pela 0007, em 09/12/2026
 
 ## Problema
 

@@ -1,0 +1,45 @@
+ENCONTRO 26 · App das Equipes de Campo · a fatia do técnico
+
+Dois projetos, cada um numa pasta e num terminal:
+
+  api-equipes-campo/              a API (fictícia), na versão de hoje
+  pontos-de-controle/6-permissao  o app no fim de ontem
+
+COMO COMEÇAR
+Terminal 1: pare a API de ontem (Ctrl+C) e copie a pasta api-equipes-campo
+de hoje por cima da antiga. Dentro dela:
+  npm install
+  npm run api -- --reiniciar
+  (precisa do Node 22.18 ou mais novo; o aviso sobre SQLite é normal)
+
+Terminal 2, dentro do seu equipes-campo:
+  quem não terminou ontem: copie o ponto 6-permissao como equipes-campo,
+  e dentro dele rode git init antes do npm install
+  npm install
+  npm run dev
+
+Usuários fictícios, senha de todos: campo2026
+  ana.ribeiro (técnica) · bruno.matos (técnico) · paula.teixeira (técnica)
+  carla.nunes (supervisora) · diego.prado (gestor)
+
+PONTOS DE CONTROLE
+  6-permissao      o ponto de chegada de ontem (slide 2)
+  7-politica       a política do TanStack Query e o erro da API (slides 5 e 6)
+  8-consultas      as consultas da entidade ordem (slide 7)
+  9-meu-dia        a lista do "Meu dia" com os quatro estados (slide 8)
+  10-filtro-url    o filtro e a busca na URL (slides 9 e 10)
+  11-detalhe       a página da ordem e o pré-carregamento (slides 11 e 12)
+  12-executar      as ações da ordem (slides 14 e 15)
+  13-impedir       a resposta do exercício (slide 18)
+  14-conformidade  o formulário de conclusão (slides 21 a 26)
+  15-rascunhos     os rascunhos com Zustand (slides 29 a 31)
+  16-suspense      Suspense e barreira de erro (slides 33 e 34)
+
+O 16-suspense é a versão de referência do app.
+
+Se você se perdeu: copie as pastas indicadas no slide, do ponto do passo,
+para o seu equipes-campo, e rode npm install se o package.json mudou.
+
+Atenção: pastas e arquivos que começam com ponto (.husky, .oxlintrc.json,
+.prettierrc, .gitattributes) podem ficar escondidos no Explorer do Windows.
+No VS Code eles aparecem normalmente.
